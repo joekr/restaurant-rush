@@ -8,257 +8,313 @@ class BootScene extends Phaser.Scene {
         this.scene.start('MenuScene');
     }
 
-    // Draw a chibi anime-style person
+    // Draw a realistic-proportioned person
     drawPerson(gfx, opts) {
         const cx = 24;
-        const headR = 15;
-        const headY = 16;
-        const bodyTop = headY + headR - 2;
-        const bodyH = 14;
-        const bodyW = 20;
-        const legH = 8;
+        const outline = 0x2a2020;
+        const ow = 1.8; // outline width
+
+        // Proportions: head ~25% of height, body ~40%, legs ~35%
+        const headR = 9;
+        const headY = 12;
+        const neckY = headY + headR;
+        const shoulderY = neckY + 3;
+        const bodyW = 18;
+        const bodyH = 20;
+        const bodyBottom = shoulderY + bodyH;
+        const legH = 16;
         const legW = 7;
-        const outline = COLORS.INK;
-        const outlineW = 2.5;
+        const armW = 5;
+        const armH = 18;
 
-        // -- Legs (tiny rounded rectangles) --
+        // === Shadow under feet ===
+        gfx.fillStyle(0x000000, 0.1);
+        gfx.fillEllipse(cx, bodyBottom + legH + 1, 20, 4);
+
+        // === Shoes ===
+        gfx.fillStyle(opts.shoeColor || 0x222222, 1);
+        gfx.fillRoundedRect(cx - 10, bodyBottom + legH - 4, 9, 5, 2);
+        gfx.fillRoundedRect(cx + 1, bodyBottom + legH - 4, 9, 5, 2);
+
+        // === Legs ===
         gfx.fillStyle(opts.pantsColor, 1);
-        gfx.fillRoundedRect(cx - 9, bodyTop + bodyH - 2, legW, legH, 3);
-        gfx.fillRoundedRect(cx + 2, bodyTop + bodyH - 2, legW, legH, 3);
-        gfx.lineStyle(outlineW, outline, 0.9);
-        gfx.strokeRoundedRect(cx - 9, bodyTop + bodyH - 2, legW, legH, 3);
-        gfx.strokeRoundedRect(cx + 2, bodyTop + bodyH - 2, legW, legH, 3);
+        gfx.fillRoundedRect(cx - 9, bodyBottom - 2, legW, legH, 2);
+        gfx.fillRoundedRect(cx + 2, bodyBottom - 2, legW, legH, 2);
+        gfx.lineStyle(ow, outline, 0.6);
+        gfx.strokeRoundedRect(cx - 9, bodyBottom - 2, legW, legH, 2);
+        gfx.strokeRoundedRect(cx + 2, bodyBottom - 2, legW, legH, 2);
 
-        // -- Body (tiny rounded rectangle) --
+        // === Body / Torso ===
         gfx.fillStyle(opts.shirtColor, 1);
-        gfx.fillRoundedRect(cx - bodyW / 2, bodyTop, bodyW, bodyH, 5);
-        gfx.lineStyle(outlineW, outline, 0.9);
-        gfx.strokeRoundedRect(cx - bodyW / 2, bodyTop, bodyW, bodyH, 5);
+        gfx.fillRoundedRect(cx - bodyW / 2, shoulderY, bodyW, bodyH, 4);
+        // Shirt shading — subtle darker stripe on side
+        gfx.fillStyle(0x000000, 0.06);
+        gfx.fillRect(cx - bodyW / 2 + 1, shoulderY + 2, 4, bodyH - 4);
+        gfx.fillRect(cx + bodyW / 2 - 5, shoulderY + 2, 4, bodyH - 4);
+        gfx.lineStyle(ow, outline, 0.6);
+        gfx.strokeRoundedRect(cx - bodyW / 2, shoulderY, bodyW, bodyH, 4);
 
-        // -- Arms (tiny nubs on sides) --
+        // === Arms ===
+        // Skin-colored hands at bottom of arms
         gfx.fillStyle(opts.shirtColor, 1);
-        gfx.fillRoundedRect(cx - bodyW / 2 - 5, bodyTop + 2, 6, 9, 3);
-        gfx.fillRoundedRect(cx + bodyW / 2 - 1, bodyTop + 2, 6, 9, 3);
-        gfx.lineStyle(outlineW, outline, 0.9);
-        gfx.strokeRoundedRect(cx - bodyW / 2 - 5, bodyTop + 2, 6, 9, 3);
-        gfx.strokeRoundedRect(cx + bodyW / 2 - 1, bodyTop + 2, 6, 9, 3);
+        gfx.fillRoundedRect(cx - bodyW / 2 - armW, shoulderY + 1, armW, armH - 4, 2);
+        gfx.fillRoundedRect(cx + bodyW / 2, shoulderY + 1, armW, armH - 4, 2);
+        gfx.lineStyle(ow, outline, 0.5);
+        gfx.strokeRoundedRect(cx - bodyW / 2 - armW, shoulderY + 1, armW, armH - 4, 2);
+        gfx.strokeRoundedRect(cx + bodyW / 2, shoulderY + 1, armW, armH - 4, 2);
+        // Hands
+        gfx.fillStyle(opts.skinColor, 1);
+        gfx.fillCircle(cx - bodyW / 2 - armW / 2, shoulderY + armH - 3, 3);
+        gfx.fillCircle(cx + bodyW / 2 + armW / 2, shoulderY + armH - 3, 3);
+        gfx.lineStyle(ow * 0.7, outline, 0.4);
+        gfx.strokeCircle(cx - bodyW / 2 - armW / 2, shoulderY + armH - 3, 3);
+        gfx.strokeCircle(cx + bodyW / 2 + armW / 2, shoulderY + armH - 3, 3);
 
-        // -- Apron (if waiter) --
+        // === Apron ===
         if (opts.apron) {
-            gfx.fillStyle(opts.apronColor || 0xffffff, 0.85);
-            gfx.fillRoundedRect(cx - 7, bodyTop + 2, 14, 10, 3);
-            gfx.lineStyle(1.5, outline, 0.5);
-            gfx.strokeRoundedRect(cx - 7, bodyTop + 2, 14, 10, 3);
+            gfx.fillStyle(opts.apronColor || 0xffffff, 0.9);
+            gfx.fillRoundedRect(cx - 7, shoulderY + 4, 14, bodyH - 5, 3);
+            gfx.lineStyle(1, outline, 0.3);
+            gfx.strokeRoundedRect(cx - 7, shoulderY + 4, 14, bodyH - 5, 3);
+            // Apron ties
+            gfx.lineStyle(1.2, outline, 0.25);
+            gfx.lineBetween(cx - 7, shoulderY + 6, cx - bodyW / 2 - 1, shoulderY + 4);
+            gfx.lineBetween(cx + 7, shoulderY + 6, cx + bodyW / 2 + 1, shoulderY + 4);
         }
 
-        // -- Head (large circle ~50% of height) --
+        // === Neck ===
+        gfx.fillStyle(opts.skinColor, 1);
+        gfx.fillRect(cx - 3, neckY - 1, 6, 5);
+
+        // === Head ===
         gfx.fillStyle(opts.skinColor, 1);
         gfx.fillCircle(cx, headY, headR);
-        gfx.lineStyle(outlineW + 0.5, outline, 0.95);
+        // Subtle jaw shape — slightly wider at bottom
+        gfx.fillEllipse(cx, headY + 2, headR * 1.8, headR * 1.6);
+        // Head outline
+        gfx.lineStyle(ow, outline, 0.65);
         gfx.strokeCircle(cx, headY, headR);
 
-        // -- Hair (filled shapes, drawn over head) --
+        // === Hair ===
         this.drawHair(gfx, cx, headY, headR, opts.hairStyle, opts.hairColor);
 
-        // -- Eyes (large anime eyes) --
-        const eyeSpacing = 6;
+        // === Eyes — natural proportioned ===
+        const eyeSpacing = 4;
         const eyeY = headY + 1;
-        const eyeW = 5;
-        const eyeH = 6;
 
-        // Left eye
+        // Eye whites
+        gfx.fillStyle(0xffffff, 1);
+        gfx.fillEllipse(cx - eyeSpacing, eyeY, 4.5, 3.5);
+        gfx.fillEllipse(cx + eyeSpacing, eyeY, 4.5, 3.5);
+
+        // Iris
         gfx.fillStyle(opts.eyeColor || 0x443322, 1);
-        gfx.fillEllipse(cx - eyeSpacing, eyeY, eyeW, eyeH);
-        gfx.lineStyle(1.8, outline, 0.9);
-        gfx.strokeEllipse(cx - eyeSpacing, eyeY, eyeW, eyeH);
+        gfx.fillCircle(cx - eyeSpacing + 0.3, eyeY + 0.2, 2);
+        gfx.fillCircle(cx + eyeSpacing + 0.3, eyeY + 0.2, 2);
 
-        // Right eye
-        gfx.fillStyle(opts.eyeColor || 0x443322, 1);
-        gfx.fillEllipse(cx + eyeSpacing, eyeY, eyeW, eyeH);
-        gfx.lineStyle(1.8, outline, 0.9);
-        gfx.strokeEllipse(cx + eyeSpacing, eyeY, eyeW, eyeH);
+        // Pupil
+        gfx.fillStyle(0x111111, 1);
+        gfx.fillCircle(cx - eyeSpacing + 0.3, eyeY + 0.3, 1);
+        gfx.fillCircle(cx + eyeSpacing + 0.3, eyeY + 0.3, 1);
 
-        // Eye highlights (big white sparkle top-left, small secondary)
-        gfx.fillStyle(0xffffff, 0.95);
-        gfx.fillCircle(cx - eyeSpacing - 1, eyeY - 1.5, 1.8);
-        gfx.fillCircle(cx + eyeSpacing - 1, eyeY - 1.5, 1.8);
-        // Secondary smaller highlight
-        gfx.fillStyle(0xffffff, 0.7);
-        gfx.fillCircle(cx - eyeSpacing + 1.2, eyeY + 1.5, 0.8);
-        gfx.fillCircle(cx + eyeSpacing + 1.2, eyeY + 1.5, 0.8);
+        // Eye highlight
+        gfx.fillStyle(0xffffff, 0.85);
+        gfx.fillCircle(cx - eyeSpacing - 0.5, eyeY - 0.5, 0.8);
+        gfx.fillCircle(cx + eyeSpacing - 0.5, eyeY - 0.5, 0.8);
 
-        // Eyebrows — small dashes above eyes
-        gfx.lineStyle(1.5, outline, 0.6);
-        gfx.lineBetween(cx - eyeSpacing - 2, eyeY - 5, cx - eyeSpacing + 2, eyeY - 5);
-        gfx.lineBetween(cx + eyeSpacing - 2, eyeY - 5, cx + eyeSpacing + 2, eyeY - 5);
+        // Eye outline
+        gfx.lineStyle(1.2, outline, 0.5);
+        gfx.strokeEllipse(cx - eyeSpacing, eyeY, 4.5, 3.5);
+        gfx.strokeEllipse(cx + eyeSpacing, eyeY, 4.5, 3.5);
 
-        // -- Blush (soft pink circles on cheeks) --
-        gfx.fillStyle(0xff8899, 0.3);
-        gfx.fillCircle(cx - 10, eyeY + 3, 3);
-        gfx.fillCircle(cx + 10, eyeY + 3, 3);
+        // Eyebrows — natural arches
+        gfx.lineStyle(1.5, opts.hairColor, 0.7);
+        gfx.beginPath();
+        gfx.arc(cx - eyeSpacing, eyeY - 5, 4, Math.PI + 0.3, -0.3, false);
+        gfx.strokePath();
+        gfx.beginPath();
+        gfx.arc(cx + eyeSpacing, eyeY - 5, 4, Math.PI + 0.3, -0.3, false);
+        gfx.strokePath();
 
-        // -- Mouth (tiny cute) --
+        // === Nose — small subtle line ===
+        gfx.lineStyle(1, outline, 0.25);
+        gfx.beginPath();
+        gfx.moveTo(cx, headY + 2);
+        gfx.lineTo(cx - 1, headY + 4.5);
+        gfx.lineTo(cx + 0.5, headY + 4.5);
+        gfx.strokePath();
+
+        // === Mouth ===
         if (opts.smile) {
-            // Small "w" shape for cute smile
-            gfx.lineStyle(1.5, outline, 0.6);
+            gfx.lineStyle(1.3, 0xcc6655, 0.6);
             gfx.beginPath();
-            gfx.moveTo(cx - 3, headY + 6);
-            gfx.lineTo(cx - 1, headY + 7.5);
-            gfx.lineTo(cx, headY + 6.5);
-            gfx.lineTo(cx + 1, headY + 7.5);
-            gfx.lineTo(cx + 3, headY + 6);
+            gfx.arc(cx, headY + 5.5, 3, 0.2, Math.PI - 0.2, false);
             gfx.strokePath();
         } else {
-            // Tiny line mouth
-            gfx.lineStyle(1.5, outline, 0.5);
-            gfx.lineBetween(cx - 2, headY + 7, cx + 2, headY + 7);
+            gfx.lineStyle(1.3, 0xcc6655, 0.5);
+            gfx.lineBetween(cx - 2.5, headY + 7, cx + 2.5, headY + 7);
         }
     }
 
     drawHair(gfx, cx, headY, headR, style, color) {
-        const outline = COLORS.INK;
+        const outline = 0x2a2020;
 
         gfx.fillStyle(color, 1);
-        gfx.lineStyle(2, outline, 0.8);
+        gfx.lineStyle(1.5, outline, 0.5);
 
         switch (style) {
             case 'neat': {
-                // Smooth cap covering top of head
+                // Short men's cut — covers top/sides of head
                 gfx.beginPath();
-                gfx.arc(cx, headY, headR + 1, Math.PI, 0, false);
-                gfx.lineTo(cx + headR + 1, headY - 2);
-                gfx.arc(cx, headY, headR - 3, 0, Math.PI, true);
+                gfx.arc(cx, headY - 1, headR + 1.5, Math.PI + 0.15, -0.15, false);
+                gfx.lineTo(cx + headR + 0.5, headY + 1);
+                gfx.arc(cx, headY, headR - 2, -0.1, Math.PI + 0.1, true);
                 gfx.closePath();
                 gfx.fillPath();
                 gfx.strokePath();
+                // Part line
+                gfx.lineStyle(0.8, outline, 0.2);
+                gfx.lineBetween(cx - 3, headY - headR, cx - 4, headY - headR + 6);
                 break;
             }
             case 'curly': {
-                // Bumpy rounded shapes on top
-                const bumps = 6;
+                // Curly volume — bumpy outline
+                const bumps = 8;
                 gfx.beginPath();
-                gfx.moveTo(cx - headR, headY);
+                gfx.moveTo(cx - headR - 1, headY + 1);
                 for (let i = 0; i < bumps; i++) {
-                    const angle = Math.PI + (i / bumps) * Math.PI;
-                    const nextAngle = Math.PI + ((i + 1) / bumps) * Math.PI;
-                    const mx = cx + Math.cos((angle + nextAngle) / 2) * (headR + 4);
-                    const my = headY + Math.sin((angle + nextAngle) / 2) * (headR + 4);
-                    const ex = cx + Math.cos(nextAngle) * headR;
-                    const ey = headY + Math.sin(nextAngle) * headR;
+                    const a = Math.PI + (i / bumps) * Math.PI;
+                    const na = Math.PI + ((i + 1) / bumps) * Math.PI;
+                    const mx = cx + Math.cos((a + na) / 2) * (headR + 3);
+                    const my = headY + Math.sin((a + na) / 2) * (headR + 3);
+                    const ex = cx + Math.cos(na) * (headR + 0.5);
+                    const ey = headY + Math.sin(na) * (headR + 0.5);
                     gfx.lineTo(mx, my);
                     gfx.lineTo(ex, ey);
                 }
+                gfx.lineTo(cx + headR + 1, headY + 1);
+                gfx.arc(cx, headY, headR - 2, -0.05, Math.PI + 0.05, true);
                 gfx.closePath();
                 gfx.fillPath();
                 gfx.strokePath();
                 break;
             }
             case 'spiky': {
-                // Sharp triangular spikes on top
+                // Short spiky — textured top
                 gfx.beginPath();
-                gfx.moveTo(cx - headR, headY - 2);
-                gfx.lineTo(cx - 10, headY - headR - 8);
-                gfx.lineTo(cx - 5, headY - 4);
-                gfx.lineTo(cx - 2, headY - headR - 12);
-                gfx.lineTo(cx + 2, headY - 2);
-                gfx.lineTo(cx + 6, headY - headR - 10);
-                gfx.lineTo(cx + 10, headY - 3);
-                gfx.lineTo(cx + headR, headY - 2);
-                gfx.arc(cx, headY, headR - 3, -0.1, Math.PI + 0.1, true);
+                gfx.moveTo(cx - headR, headY);
+                gfx.lineTo(cx - 8, headY - headR - 3);
+                gfx.lineTo(cx - 5, headY - headR + 2);
+                gfx.lineTo(cx - 2, headY - headR - 5);
+                gfx.lineTo(cx + 1, headY - headR + 1);
+                gfx.lineTo(cx + 5, headY - headR - 4);
+                gfx.lineTo(cx + 8, headY - headR + 2);
+                gfx.lineTo(cx + headR, headY);
+                gfx.arc(cx, headY, headR - 2, -0.05, Math.PI + 0.05, true);
                 gfx.closePath();
                 gfx.fillPath();
                 gfx.strokePath();
                 break;
             }
             case 'ponytail': {
-                // Smooth cap + flowing ponytail shape
+                // Smooth top + ponytail
                 gfx.beginPath();
-                gfx.arc(cx, headY, headR + 1, Math.PI, 0, false);
-                gfx.lineTo(cx + headR + 1, headY - 2);
-                gfx.arc(cx, headY, headR - 3, 0, Math.PI, true);
+                gfx.arc(cx, headY - 1, headR + 1, Math.PI + 0.1, -0.1, false);
+                gfx.lineTo(cx + headR, headY + 1);
+                gfx.arc(cx, headY, headR - 2, -0.05, Math.PI + 0.05, true);
                 gfx.closePath();
                 gfx.fillPath();
                 gfx.strokePath();
-                // Ponytail
+                // Ponytail — flowing shape from back
                 gfx.fillStyle(color, 1);
                 gfx.beginPath();
-                gfx.moveTo(cx + headR - 2, headY - 5);
-                gfx.lineTo(cx + headR + 6, headY + 2);
-                gfx.lineTo(cx + headR + 8, headY + 18);
-                gfx.lineTo(cx + headR + 3, headY + 20);
-                gfx.lineTo(cx + headR + 1, headY + 5);
-                gfx.lineTo(cx + headR - 2, headY);
+                gfx.moveTo(cx + headR - 1, headY - 3);
+                gfx.bezierCurveTo(cx + headR + 5, headY, cx + headR + 6, headY + 12, cx + headR + 3, headY + 18);
+                gfx.bezierCurveTo(cx + headR + 1, headY + 20, cx + headR - 1, headY + 16, cx + headR, headY + 4);
                 gfx.closePath();
                 gfx.fillPath();
+                gfx.lineStyle(1.5, outline, 0.4);
                 gfx.strokePath();
+                // Hair tie
+                gfx.fillStyle(0xcc4466, 1);
+                gfx.fillCircle(cx + headR + 1, headY + 2, 2);
                 break;
             }
             case 'bun': {
-                // Cap + circle bun on top
+                // Smooth top + bun
                 gfx.beginPath();
-                gfx.arc(cx, headY, headR + 1, Math.PI, 0, false);
-                gfx.lineTo(cx + headR + 1, headY - 2);
-                gfx.arc(cx, headY, headR - 3, 0, Math.PI, true);
+                gfx.arc(cx, headY - 1, headR + 1, Math.PI + 0.1, -0.1, false);
+                gfx.lineTo(cx + headR, headY + 1);
+                gfx.arc(cx, headY, headR - 2, -0.05, Math.PI + 0.05, true);
                 gfx.closePath();
                 gfx.fillPath();
                 gfx.strokePath();
-                // Bun circle on top
+                // Bun on top
                 gfx.fillStyle(color, 1);
-                gfx.fillCircle(cx, headY - headR - 3, 6);
-                gfx.lineStyle(2, outline, 0.8);
-                gfx.strokeCircle(cx, headY - headR - 3, 6);
+                gfx.fillCircle(cx, headY - headR - 2, 5);
+                gfx.lineStyle(1.5, outline, 0.4);
+                gfx.strokeCircle(cx, headY - headR - 2, 5);
                 break;
             }
             case 'mohawk': {
-                // Tall strip on top center
+                // Short sides + tall center
+                // Sides
+                gfx.fillStyle(color, 0.4);
                 gfx.beginPath();
-                gfx.moveTo(cx - 4, headY - headR + 3);
-                gfx.lineTo(cx - 3, headY - headR - 12);
-                gfx.lineTo(cx, headY - headR - 14);
-                gfx.lineTo(cx + 3, headY - headR - 12);
-                gfx.lineTo(cx + 4, headY - headR + 3);
+                gfx.arc(cx, headY, headR + 0.5, Math.PI + 0.2, -0.2, false);
+                gfx.arc(cx, headY, headR - 3, -0.15, Math.PI + 0.15, true);
                 gfx.closePath();
                 gfx.fillPath();
+                // Center tall strip
+                gfx.fillStyle(color, 1);
+                gfx.beginPath();
+                gfx.moveTo(cx - 3, headY - headR + 2);
+                gfx.lineTo(cx - 2, headY - headR - 8);
+                gfx.lineTo(cx, headY - headR - 10);
+                gfx.lineTo(cx + 2, headY - headR - 8);
+                gfx.lineTo(cx + 3, headY - headR + 2);
+                gfx.closePath();
+                gfx.fillPath();
+                gfx.lineStyle(1.5, outline, 0.4);
                 gfx.strokePath();
                 break;
             }
             case 'long': {
-                // Flowing sides + cap
+                // Long flowing hair — top + sides
                 gfx.beginPath();
-                gfx.arc(cx, headY, headR + 1, Math.PI, 0, false);
-                gfx.lineTo(cx + headR + 1, headY - 2);
-                gfx.arc(cx, headY, headR - 3, 0, Math.PI, true);
+                gfx.arc(cx, headY - 1, headR + 1.5, Math.PI + 0.1, -0.1, false);
+                gfx.lineTo(cx + headR + 1, headY + 1);
+                gfx.arc(cx, headY, headR - 2, -0.05, Math.PI + 0.05, true);
                 gfx.closePath();
                 gfx.fillPath();
                 gfx.strokePath();
-                // Left flowing side
+                // Left side
                 gfx.fillStyle(color, 1);
                 gfx.beginPath();
-                gfx.moveTo(cx - headR, headY - 4);
-                gfx.lineTo(cx - headR - 3, headY - 2);
-                gfx.lineTo(cx - headR - 2, headY + 22);
-                gfx.lineTo(cx - headR + 2, headY + 22);
-                gfx.lineTo(cx - headR + 1, headY);
+                gfx.moveTo(cx - headR - 1, headY - 2);
+                gfx.bezierCurveTo(cx - headR - 3, headY + 5, cx - headR - 2, headY + 18, cx - headR + 1, headY + 22);
+                gfx.lineTo(cx - headR + 3, headY + 20);
+                gfx.bezierCurveTo(cx - headR + 2, headY + 10, cx - headR, headY + 2, cx - headR + 1, headY);
                 gfx.closePath();
                 gfx.fillPath();
                 gfx.strokePath();
-                // Right flowing side
+                // Right side
                 gfx.beginPath();
-                gfx.moveTo(cx + headR, headY - 4);
-                gfx.lineTo(cx + headR + 3, headY - 2);
-                gfx.lineTo(cx + headR + 2, headY + 22);
-                gfx.lineTo(cx + headR - 2, headY + 22);
-                gfx.lineTo(cx + headR - 1, headY);
+                gfx.moveTo(cx + headR + 1, headY - 2);
+                gfx.bezierCurveTo(cx + headR + 3, headY + 5, cx + headR + 2, headY + 18, cx + headR - 1, headY + 22);
+                gfx.lineTo(cx + headR - 3, headY + 20);
+                gfx.bezierCurveTo(cx + headR - 2, headY + 10, cx + headR, headY + 2, cx + headR - 1, headY);
                 gfx.closePath();
                 gfx.fillPath();
                 gfx.strokePath();
                 break;
             }
             case 'buzz': {
-                // Very short cap barely above head
+                // Very short buzzcut
+                gfx.fillStyle(color, 0.6);
                 gfx.beginPath();
                 gfx.arc(cx, headY, headR + 0.5, Math.PI + 0.2, -0.2, false);
-                gfx.arc(cx, headY, headR - 4, -0.2, Math.PI + 0.2, true);
+                gfx.arc(cx, headY, headR - 1, -0.15, Math.PI + 0.15, true);
                 gfx.closePath();
                 gfx.fillPath();
                 gfx.strokePath();
@@ -268,50 +324,50 @@ class BootScene extends Phaser.Scene {
     }
 
     createTextures() {
-        // Player BOY (waiter) - blue theme, neat hair
+        // Player BOY — blue shirt, neat brown hair
         const boyGfx = this.add.graphics();
         this.drawPerson(boyGfx, {
-            skinColor: 0xffcc99,
-            hairColor: 0x553311,
+            skinColor: 0xf5c5a3,
+            hairColor: 0x4a3020,
             hairStyle: 'neat',
             shirtColor: 0x3366cc,
-            pantsColor: 0x2244aa,
+            pantsColor: 0x2a3d6b,
             shoeColor: 0x222222,
-            eyeColor: 0x2244aa,
+            eyeColor: 0x3a6b8c,
             apron: true,
-            apronColor: 0xffffff,
+            apronColor: 0xf5f5f5,
             smile: true,
         });
         boyGfx.generateTexture('player_boy', 48, 64);
         boyGfx.destroy();
 
-        // Player GIRL (waitress) - pink theme, ponytail hair
+        // Player GIRL — pink shirt, ponytail
         const girlGfx = this.add.graphics();
         this.drawPerson(girlGfx, {
-            skinColor: 0xffcc99,
-            hairColor: 0x884422,
+            skinColor: 0xf5c5a3,
+            hairColor: 0x6b3a20,
             hairStyle: 'ponytail',
-            shirtColor: 0xdd5599,
-            pantsColor: 0xaa3377,
+            shirtColor: 0xcc4477,
+            pantsColor: 0x2a2a3d,
             shoeColor: 0x332222,
-            eyeColor: 0x44aa88,
+            eyeColor: 0x4a8c5a,
             apron: true,
-            apronColor: 0xfff0f5,
+            apronColor: 0xfff0f0,
             smile: true,
         });
         girlGfx.generateTexture('player_girl', 48, 64);
         girlGfx.destroy();
 
-        // Default 'player' texture (will be overridden by selection)
+        // Default player
         this.textures.addImage('player', this.textures.get('player_boy').getSourceImage());
 
-        // Customers — lots of variety!
-        const skinTones = [0xffcc99, 0xffddbb, 0xee9966, 0xddaa77, 0xbb8855, 0x99674a, 0x774433, 0xc49a6c];
-        const hairColors = [0x553311, 0x222222, 0x442200, 0x884422, 0xcc8833, 0xffcc44, 0xaa3322, 0x664488, 0x111111, 0xdddddd];
+        // Customers — varied realistic looks
+        const skinTones = [0xf5c5a3, 0xf0dcc0, 0xd4a574, 0xc49464, 0xa67b52, 0x8b6240, 0x6b4a30, 0xe0b898];
+        const hairColors = [0x4a3020, 0x1a1a1a, 0x3a2010, 0x6b4a30, 0x8b7040, 0xc4a050, 0x8b3020, 0x4a3040, 0x0a0a0a, 0xaaa095];
         const hairStyles = ['curly', 'spiky', 'ponytail', 'bun', 'mohawk', 'long', 'buzz', 'neat'];
-        const shirtColors = [0x6644aa, 0xcc3333, 0x3388cc, 0x33aa55, 0xff8833, 0xcc44aa, 0x4488aa, 0xaaaa33, 0xdd6688, 0x5566cc];
-        const pantsColors = [0x444488, 0x336633, 0x664433, 0x333355, 0x885533, 0x553355, 0x445566, 0x3a3a5c];
-        const eyeColors = [0x443322, 0x2244aa, 0x224422, 0x553311, 0x222222, 0x663366];
+        const shirtColors = [0x5544aa, 0xbb3333, 0x3388bb, 0x339955, 0xdd7733, 0xaa4488, 0x448899, 0x999933, 0xcc5577, 0x4466aa];
+        const pantsColors = [0x3a3a5c, 0x2d4d2d, 0x5c4a3a, 0x2d2d44, 0x6b4a30, 0x443355, 0x3a4d5c, 0x33334a];
+        const eyeColors = [0x4a3322, 0x2a5588, 0x2a5a2a, 0x5a3a1a, 0x1a1a1a, 0x553355];
 
         const NUM_CUSTOMER_TYPES = 12;
         for (let i = 0; i < NUM_CUSTOMER_TYPES; i++) {
@@ -322,7 +378,7 @@ class BootScene extends Phaser.Scene {
                 hairStyle: hairStyles[i % hairStyles.length],
                 shirtColor: shirtColors[i % shirtColors.length],
                 pantsColor: pantsColors[i % pantsColors.length],
-                shoeColor: [0x222222, 0x443322, 0x333333, 0x553322][i % 4],
+                shoeColor: [0x222222, 0x3a2a1a, 0x2a2a2a, 0x4a3a2a][i % 4],
                 eyeColor: eyeColors[i % eyeColors.length],
                 apron: false,
                 smile: i % 3 === 0,
@@ -330,67 +386,62 @@ class BootScene extends Phaser.Scene {
             custGfx.generateTexture(`customer${i}`, 48, 64);
             custGfx.destroy();
         }
-        // Keep a default 'customer' texture too (first variant)
         this.textures.addImage('customer', this.textures.get('customer0').getSourceImage());
 
-        // Table — cute rounded rectangle with thick outline
+        // Table — wood with realistic shading
         const tableGfx = this.add.graphics();
-        // Table top fill
-        tableGfx.fillStyle(COLORS.TABLE, 1);
-        tableGfx.fillRoundedRect(4, 8, 60, 24, 6);
-        // Cute tablecloth stripe
-        tableGfx.fillStyle(0xffe0b2, 0.6);
-        tableGfx.fillRoundedRect(8, 14, 52, 4, 2);
-        // Table legs
-        tableGfx.fillStyle(COLORS.TABLE, 1);
-        tableGfx.fillRoundedRect(12, 30, 6, 14, 2);
-        tableGfx.fillRoundedRect(50, 30, 6, 14, 2);
-        // Outlines
-        tableGfx.lineStyle(2.5, COLORS.INK, 0.9);
-        tableGfx.strokeRoundedRect(4, 8, 60, 24, 6);
-        tableGfx.strokeRoundedRect(12, 30, 6, 14, 2);
-        tableGfx.strokeRoundedRect(50, 30, 6, 14, 2);
+        tableGfx.fillStyle(0x8b6b4a, 1);
+        tableGfx.fillRoundedRect(4, 8, 60, 22, 4);
+        // Wood grain highlight
+        gfx = tableGfx;
+        gfx.fillStyle(0x9b7b5a, 0.5);
+        gfx.fillRect(8, 12, 52, 3);
+        gfx.fillRect(8, 18, 52, 2);
+        // Legs
+        gfx.fillStyle(0x6b5040, 1);
+        gfx.fillRect(12, 28, 5, 14);
+        gfx.fillRect(51, 28, 5, 14);
+        // Outline
+        gfx.lineStyle(1.5, 0x2a2020, 0.5);
+        gfx.strokeRoundedRect(4, 8, 60, 22, 4);
+        gfx.strokeRect(12, 28, 5, 14);
+        gfx.strokeRect(51, 28, 5, 14);
         tableGfx.generateTexture('table', 68, 48);
         tableGfx.destroy();
 
-        // Chair — small rounded square with cushion fill
+        // Chair — simple wood chair
         const chairGfx = this.add.graphics();
+        chairGfx.fillStyle(0x7b5a40, 1);
+        chairGfx.fillRoundedRect(3, 6, 20, 12, 3);
         // Cushion
-        chairGfx.fillStyle(COLORS.CHAIR, 1);
-        chairGfx.fillRoundedRect(3, 6, 20, 14, 5);
+        chairGfx.fillStyle(0xcc8866, 0.5);
+        chairGfx.fillRoundedRect(5, 7, 16, 8, 2);
         // Legs
-        chairGfx.fillStyle(0x8d6e63, 1);
-        chairGfx.fillRoundedRect(5, 18, 4, 8, 2);
-        chairGfx.fillRoundedRect(17, 18, 4, 8, 2);
-        // Outlines
-        chairGfx.lineStyle(2, COLORS.INK, 0.85);
-        chairGfx.strokeRoundedRect(3, 6, 20, 14, 5);
-        chairGfx.strokeRoundedRect(5, 18, 4, 8, 2);
-        chairGfx.strokeRoundedRect(17, 18, 4, 8, 2);
+        chairGfx.fillStyle(0x5a4030, 1);
+        chairGfx.fillRect(5, 17, 3, 8);
+        chairGfx.fillRect(18, 17, 3, 8);
+        chairGfx.lineStyle(1.2, 0x2a2020, 0.4);
+        chairGfx.strokeRoundedRect(3, 6, 20, 12, 3);
         chairGfx.generateTexture('chair', 26, 28);
         chairGfx.destroy();
 
-        // Food plate — clean circle with inner ring
+        // Plate
         const plateGfx = this.add.graphics();
-        plateGfx.fillStyle(0xffffff, 1);
+        plateGfx.fillStyle(0xf5f5f5, 1);
         plateGfx.fillCircle(12, 12, 11);
-        plateGfx.lineStyle(2, COLORS.INK, 0.7);
+        plateGfx.lineStyle(1.5, 0xcccccc, 0.6);
         plateGfx.strokeCircle(12, 12, 11);
-        // Inner ring
-        plateGfx.lineStyle(1, COLORS.PENCIL, 0.4);
+        plateGfx.lineStyle(0.8, 0xdddddd, 0.4);
         plateGfx.strokeCircle(12, 12, 7);
         plateGfx.generateTexture('plate', 24, 24);
         plateGfx.destroy();
 
-        // Order bubble — clean rounded rectangle with speech tail
+        // Speech bubble
         const bubbleGfx = this.add.graphics();
-        // Fill
         bubbleGfx.fillStyle(0xffffff, 0.95);
         bubbleGfx.fillRoundedRect(1, 1, 38, 34, 8);
-        // Outline
-        bubbleGfx.lineStyle(2.5, COLORS.INK, 0.85);
+        bubbleGfx.lineStyle(1.8, 0x2a2020, 0.6);
         bubbleGfx.strokeRoundedRect(1, 1, 38, 34, 8);
-        // Speech bubble tail (filled triangle)
         bubbleGfx.fillStyle(0xffffff, 0.95);
         bubbleGfx.beginPath();
         bubbleGfx.moveTo(12, 34);
@@ -398,55 +449,53 @@ class BootScene extends Phaser.Scene {
         bubbleGfx.lineTo(20, 34);
         bubbleGfx.closePath();
         bubbleGfx.fillPath();
-        // Tail outline
-        bubbleGfx.lineStyle(2.5, COLORS.INK, 0.85);
+        bubbleGfx.lineStyle(1.8, 0x2a2020, 0.6);
         bubbleGfx.beginPath();
         bubbleGfx.moveTo(12, 34);
         bubbleGfx.lineTo(8, 44);
         bubbleGfx.lineTo(20, 34);
         bubbleGfx.strokePath();
-        // Cover the tail-bubble seam with white
         bubbleGfx.fillStyle(0xffffff, 1);
         bubbleGfx.fillRect(13, 32, 6, 4);
         bubbleGfx.generateTexture('bubble', 40, 48);
         bubbleGfx.destroy();
 
-        // AI Waiter textures — each has unique look
+        // AI Waiters
         const aiWaiterStyles = [
-            { // Red waiter
-                skinColor: 0xddaa77,
-                hairColor: 0xcc3322,
+            {
+                skinColor: 0xd4a574,
+                hairColor: 0x8b3020,
                 hairStyle: 'spiky',
-                shirtColor: 0xee6644,
-                pantsColor: 0xaa4433,
-                shoeColor: 0x332222,
-                eyeColor: 0x443322,
+                shirtColor: 0xcc5533,
+                pantsColor: 0x5c3a2a,
+                shoeColor: 0x2a1a10,
+                eyeColor: 0x4a3322,
                 apron: true,
-                apronColor: 0xffddbb,
+                apronColor: 0xfff0dd,
                 smile: true,
             },
-            { // Green waiter
-                skinColor: 0xbb8855,
-                hairColor: 0x111111,
+            {
+                skinColor: 0xa67b52,
+                hairColor: 0x0a0a0a,
                 hairStyle: 'bun',
-                shirtColor: 0x44bb66,
-                pantsColor: 0x338855,
-                shoeColor: 0x222222,
-                eyeColor: 0x224422,
+                shirtColor: 0x339955,
+                pantsColor: 0x2a4a3a,
+                shoeColor: 0x1a1a1a,
+                eyeColor: 0x2a4a2a,
                 apron: true,
-                apronColor: 0xccffdd,
+                apronColor: 0xe8ffe8,
                 smile: true,
             },
-            { // Purple waiter
-                skinColor: 0xffddbb,
-                hairColor: 0x664488,
-                hairStyle: 'ponytail',
-                shirtColor: 0xcc44cc,
-                pantsColor: 0x883388,
-                shoeColor: 0x332233,
-                eyeColor: 0x663366,
+            {
+                skinColor: 0xf0dcc0,
+                hairColor: 0x4a3040,
+                hairStyle: 'long',
+                shirtColor: 0x9944aa,
+                pantsColor: 0x3a2a44,
+                shoeColor: 0x2a1a2a,
+                eyeColor: 0x553355,
                 apron: true,
-                apronColor: 0xffccff,
+                apronColor: 0xf8e8ff,
                 smile: true,
             },
         ];
@@ -458,64 +507,60 @@ class BootScene extends Phaser.Scene {
             aiGfx.destroy();
         }
 
-        // Security guard texture — blue uniform, badge
+        // Security guard
         const secGfx = this.add.graphics();
         this.drawPerson(secGfx, {
-            skinColor: 0xddbb99,
-            hairColor: 0x222244,
+            skinColor: 0xd4a574,
+            hairColor: 0x1a1a2a,
             hairStyle: 'buzz',
-            shirtColor: 0x2244aa,
-            pantsColor: 0x1a2266,
-            shoeColor: 0x111111,
-            eyeColor: 0x224488,
+            shirtColor: 0x1a3366,
+            pantsColor: 0x1a2244,
+            shoeColor: 0x0a0a0a,
+            eyeColor: 0x2a4466,
             apron: false,
             smile: false,
         });
-        // Badge on chest
+        // Badge
         const scx = 24;
-        secGfx.fillStyle(0xffcc00, 1);
+        secGfx.fillStyle(0xddaa00, 1);
         secGfx.beginPath();
         for (let i = 0; i < 5; i++) {
             const a = (i * 2 * Math.PI / 5) - Math.PI / 2;
             const ia = a + Math.PI / 5;
-            if (i === 0) secGfx.moveTo(scx + Math.cos(a) * 4, 36 + Math.sin(a) * 4);
-            else secGfx.lineTo(scx + Math.cos(a) * 4, 36 + Math.sin(a) * 4);
-            secGfx.lineTo(scx + Math.cos(ia) * 2, 36 + Math.sin(ia) * 2);
+            if (i === 0) secGfx.moveTo(scx + Math.cos(a) * 3.5, 30 + Math.sin(a) * 3.5);
+            else secGfx.lineTo(scx + Math.cos(a) * 3.5, 30 + Math.sin(a) * 3.5);
+            secGfx.lineTo(scx + Math.cos(ia) * 1.5, 30 + Math.sin(ia) * 1.5);
         }
         secGfx.closePath();
         secGfx.fillPath();
-        // Hat brim
-        secGfx.fillStyle(0x1a2266, 1);
-        secGfx.fillRect(scx - 16, 5, 32, 4);
         secGfx.generateTexture('security', 48, 64);
         secGfx.destroy();
 
-        // Robber texture — dark chibi character with mask
+        // Robber
         const robGfx = this.add.graphics();
         this.drawPerson(robGfx, {
-            skinColor: 0xddbb99,
-            hairColor: 0x222222,
+            skinColor: 0xd4a574,
+            hairColor: 0x1a1a1a,
             hairStyle: 'buzz',
-            shirtColor: 0x222222,
-            pantsColor: 0x333333,
-            shoeColor: 0x111111,
-            eyeColor: 0xcc2222,
+            shirtColor: 0x1a1a1a,
+            pantsColor: 0x2a2a2a,
+            shoeColor: 0x0a0a0a,
+            eyeColor: 0xaa2222,
             apron: false,
             smile: false,
         });
-        // Draw mask over the face
-        const cx = 24;
-        const headY = 16;
-        robGfx.fillStyle(0x222222, 0.85);
-        robGfx.fillRect(cx - 14, headY - 2, 28, 10);
-        // Evil red eye glow through mask
-        robGfx.fillStyle(0xff2222, 0.9);
-        robGfx.fillCircle(cx - 5, headY + 1, 3);
-        robGfx.fillCircle(cx + 5, headY + 1, 3);
-        // White eye glint
-        robGfx.fillStyle(0xffffff, 0.8);
-        robGfx.fillCircle(cx - 4, headY, 1);
-        robGfx.fillCircle(cx + 6, headY, 1);
+        // Mask
+        const rcx = 24;
+        const rhy = 12;
+        robGfx.fillStyle(0x1a1a1a, 0.85);
+        robGfx.fillRect(rcx - 10, rhy - 1, 20, 7);
+        // Eye slits
+        robGfx.fillStyle(0xcc2222, 0.8);
+        robGfx.fillEllipse(rcx - 4, rhy + 1.5, 4, 2.5);
+        robGfx.fillEllipse(rcx + 4, rhy + 1.5, 4, 2.5);
+        robGfx.fillStyle(0xffffff, 0.6);
+        robGfx.fillCircle(rcx - 4.5, rhy + 1, 0.8);
+        robGfx.fillCircle(rcx + 3.5, rhy + 1, 0.8);
         robGfx.generateTexture('robber', 48, 64);
         robGfx.destroy();
     }
