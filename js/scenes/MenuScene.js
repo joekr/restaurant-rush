@@ -126,40 +126,42 @@ class MenuScene extends Phaser.Scene {
             fontStyle: 'bold',
         }).setOrigin(0.5);
 
-        // Boy option
-        const boyX = cx - 70;
-        const boyPreview = this.add.image(boyX, charY + 40, 'player_boy').setScale(1.2);
-        this.boyBg = this.add.rectangle(boyX, charY + 40, 60, 70, 0xbbddff, 0.5)
-            .setStrokeStyle(2.5, 0x4488cc)
-            .setInteractive({ useHandCursor: true });
-        this.boyBg.setDepth(0); boyPreview.setDepth(1);
-        this.boyLabel = this.add.text(boyX, charY + 80, 'Boy', {
-            fontSize: '13px',
-            fontFamily: "'Comic Sans MS', sans-serif",
-            color: '#4488cc',
-            fontStyle: 'bold',
-        }).setOrigin(0.5).setDepth(1);
+        // Character options: Boy, Girl, Seal Boy, Seal Girl
+        this.charOptions = [
+            { key: 'boy', texture: 'player_boy', label: 'Cat Boy', color: 0x4488cc, bgColor: 0xbbddff },
+            { key: 'girl', texture: 'player_girl', label: 'Bunny Girl', color: 0xcc44aa, bgColor: 0xf8bbd0 },
+            { key: 'seal_boy', texture: 'player_seal_boy', label: 'Seal Boy', color: 0x556688, bgColor: 0xbbccdd },
+            { key: 'seal_girl', texture: 'player_seal_girl', label: 'Seal Girl', color: 0x886699, bgColor: 0xddccee },
+        ];
 
-        // Girl option
-        const girlX = cx + 70;
-        const girlPreview = this.add.image(girlX, charY + 40, 'player_girl').setScale(1.2);
-        this.girlBg = this.add.rectangle(girlX, charY + 40, 60, 70, 0xf3e5f5, 0.3)
-            .setStrokeStyle(1.5, 0xba68c8)
-            .setInteractive({ useHandCursor: true });
-        this.girlBg.setDepth(0); girlPreview.setDepth(1);
-        this.girlLabel = this.add.text(girlX, charY + 80, 'Girl', {
-            fontSize: '13px',
-            fontFamily: "'Comic Sans MS', sans-serif",
-            color: '#ba68c8',
-        }).setOrigin(0.5).setDepth(1);
+        this.charButtons = [];
+        const totalW = this.charOptions.length * 75;
+        const startX = cx - totalW / 2 + 37;
 
-        this.boyBg.on('pointerdown', () => {
-            this.selectedCharacter = 'boy';
-            this.refreshCharacterButtons();
-        });
-        this.girlBg.on('pointerdown', () => {
-            this.selectedCharacter = 'girl';
-            this.refreshCharacterButtons();
+        this.charOptions.forEach((opt, i) => {
+            const ox = startX + i * 75;
+            const isActive = opt.key === this.selectedCharacter;
+
+            const bg = this.add.rectangle(ox, charY + 40, 65, 70, opt.bgColor, isActive ? 0.6 : 0.2)
+                .setStrokeStyle(isActive ? 2.5 : 1.5, opt.color)
+                .setInteractive({ useHandCursor: true })
+                .setDepth(0);
+
+            const preview = this.add.image(ox, charY + 38, opt.texture).setScale(1.1).setDepth(1);
+
+            const label = this.add.text(ox, charY + 78, opt.label, {
+                fontSize: '10px',
+                fontFamily: "'Comic Sans MS', sans-serif",
+                color: isActive ? `#${opt.color.toString(16)}` : '#999999',
+                fontStyle: isActive ? 'bold' : 'normal',
+            }).setOrigin(0.5).setDepth(1);
+
+            bg.on('pointerdown', () => {
+                this.selectedCharacter = opt.key;
+                this.refreshCharacterButtons();
+            });
+
+            this.charButtons.push({ key: opt.key, bg, label, opt });
         });
 
         // --- Game Music Selection ---
@@ -247,16 +249,13 @@ class MenuScene extends Phaser.Scene {
     }
 
     refreshCharacterButtons() {
-        const isBoy = this.selectedCharacter === 'boy';
-        this.boyBg.setFillStyle(0xbbddff, isBoy ? 0.5 : 0.15);
-        this.boyBg.setStrokeStyle(isBoy ? 2.5 : 1, isBoy ? 0x4488cc : 0xaaaacc);
-        this.boyLabel.setColor(isBoy ? '#4488cc' : '#aaaacc');
-        this.boyLabel.setFontStyle(isBoy ? 'bold' : 'normal');
-
-        this.girlBg.setFillStyle(0xf8bbd0, !isBoy ? 0.5 : 0.15);
-        this.girlBg.setStrokeStyle(!isBoy ? 2.5 : 1, !isBoy ? 0xdd5599 : 0xccaacc);
-        this.girlLabel.setColor(!isBoy ? '#dd5599' : '#ccaacc');
-        this.girlLabel.setFontStyle(!isBoy ? 'bold' : 'normal');
+        for (const btn of this.charButtons) {
+            const isActive = btn.key === this.selectedCharacter;
+            btn.bg.setFillStyle(btn.opt.bgColor, isActive ? 0.6 : 0.2);
+            btn.bg.setStrokeStyle(isActive ? 2.5 : 1.5, btn.opt.color);
+            btn.label.setColor(isActive ? `#${btn.opt.color.toString(16)}` : '#999999');
+            btn.label.setFontStyle(isActive ? 'bold' : 'normal');
+        }
     }
 
     // Helper: draw a cute rounded button

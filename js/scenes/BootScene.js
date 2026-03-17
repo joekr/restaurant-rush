@@ -671,6 +671,86 @@ class BootScene extends Phaser.Scene {
                 gfx.fillEllipse(cx, headY + 8, 3, 4);
                 break;
             }
+            case 'seal': {
+                // Round head — slightly wider
+                gfx.fillStyle(bodyColor, 1);
+                gfx.fillEllipse(cx, headY, headR * 2.2, headR * 2);
+                gfx.lineStyle(ow, outline, 0.6);
+                gfx.strokeEllipse(cx, headY, headR * 2.2, headR * 2);
+                // Lighter muzzle area
+                gfx.fillStyle(bellyColor, 0.6);
+                gfx.fillEllipse(cx, headY + 3, headR * 1.4, headR * 1);
+                // Big round eyes — seals have big cute eyes
+                this._drawBigEyes(gfx, cx, eyeY - 1, 6, eyeColor, outline, ow);
+                // Round nose
+                gfx.fillStyle(0x333333, 1);
+                gfx.fillEllipse(cx, headY + 4, 5, 3.5);
+                gfx.lineStyle(ow * 0.5, outline, 0.4);
+                gfx.strokeEllipse(cx, headY + 4, 5, 3.5);
+                // Whiskers — 3 each side
+                gfx.lineStyle(1, outline, 0.3);
+                gfx.lineBetween(cx - 6, headY + 3, cx - 16, headY);
+                gfx.lineBetween(cx - 6, headY + 5, cx - 16, headY + 5);
+                gfx.lineBetween(cx - 6, headY + 7, cx - 15, headY + 9);
+                gfx.lineBetween(cx + 6, headY + 3, cx + 16, headY);
+                gfx.lineBetween(cx + 6, headY + 5, cx + 16, headY + 5);
+                gfx.lineBetween(cx + 6, headY + 7, cx + 15, headY + 9);
+                // Mouth
+                if (smile) this._drawSmile(gfx, cx, mouthY + 2, outline);
+                else this._drawNeutralMouth(gfx, cx, mouthY + 2, outline);
+                // Little flippers on sides of head (like ear-flippers)
+                gfx.fillStyle(bodyColor, 1);
+                gfx.beginPath();
+                gfx.moveTo(cx - headR - 1, headY - 2);
+                gfx.lineTo(cx - headR - 6, headY + 6);
+                gfx.lineTo(cx - headR, headY + 4);
+                gfx.closePath();
+                gfx.fillPath();
+                gfx.lineStyle(ow * 0.7, outline, 0.4);
+                gfx.strokePath();
+                gfx.fillStyle(bodyColor, 1);
+                gfx.beginPath();
+                gfx.moveTo(cx + headR + 1, headY - 2);
+                gfx.lineTo(cx + headR + 6, headY + 6);
+                gfx.lineTo(cx + headR, headY + 4);
+                gfx.closePath();
+                gfx.fillPath();
+                gfx.strokePath();
+                // Bow tie (boy) or bow (girl) — drawn based on opts.accessory
+                if (opts.accessory === 'bowtie') {
+                    // Bow tie at neck area
+                    const bty = bodyTop + 2;
+                    gfx.fillStyle(opts.accessoryColor || 0xcc2222, 1);
+                    gfx.fillTriangle(cx - 7, bty, cx, bty - 4, cx, bty + 4);
+                    gfx.fillTriangle(cx + 7, bty, cx, bty - 4, cx, bty + 4);
+                    gfx.fillCircle(cx, bty, 2.5);
+                    gfx.lineStyle(1, outline, 0.4);
+                    gfx.beginPath();
+                    gfx.moveTo(cx - 7, bty);
+                    gfx.lineTo(cx, bty - 4);
+                    gfx.lineTo(cx + 7, bty);
+                    gfx.lineTo(cx, bty + 4);
+                    gfx.closePath();
+                    gfx.strokePath();
+                } else if (opts.accessory === 'bow') {
+                    // Hair bow on top-right of head
+                    const bx = cx + 6;
+                    const by = headY - headR + 2;
+                    gfx.fillStyle(opts.accessoryColor || 0xff66aa, 1);
+                    gfx.fillTriangle(bx - 8, by, bx, by - 3, bx, by + 3);
+                    gfx.fillTriangle(bx + 8, by, bx, by - 3, bx, by + 3);
+                    gfx.fillCircle(bx, by, 2.5);
+                    gfx.lineStyle(1, outline, 0.4);
+                    gfx.beginPath();
+                    gfx.moveTo(bx - 8, by);
+                    gfx.lineTo(bx, by - 3);
+                    gfx.lineTo(bx + 8, by);
+                    gfx.lineTo(bx, by + 3);
+                    gfx.closePath();
+                    gfx.strokePath();
+                }
+                break;
+            }
             default: {
                 // Fallback: generic round head
                 gfx.fillStyle(bodyColor, 1);
@@ -713,6 +793,38 @@ class BootScene extends Phaser.Scene {
         });
         girlGfx.generateTexture('player_girl', 48, 64);
         girlGfx.destroy();
+
+        // Seal boy — gray seal with red bow tie
+        const sealBoyGfx = this.add.graphics();
+        this.drawAnimal(sealBoyGfx, {
+            animalType: 'seal',
+            bodyColor: 0x8899aa,
+            bellyColor: 0xccddee,
+            eyeColor: 0x224466,
+            apron: true,
+            apronColor: 0xf0f0ff,
+            smile: true,
+            accessory: 'bowtie',
+            accessoryColor: 0xcc2222,
+        });
+        sealBoyGfx.generateTexture('player_seal_boy', 48, 64);
+        sealBoyGfx.destroy();
+
+        // Seal girl — lighter seal with pink bow
+        const sealGirlGfx = this.add.graphics();
+        this.drawAnimal(sealGirlGfx, {
+            animalType: 'seal',
+            bodyColor: 0x99aabb,
+            bellyColor: 0xddeeff,
+            eyeColor: 0x226644,
+            apron: true,
+            apronColor: 0xfff0f5,
+            smile: true,
+            accessory: 'bow',
+            accessoryColor: 0xff66aa,
+        });
+        sealGirlGfx.generateTexture('player_seal_girl', 48, 64);
+        sealGirlGfx.destroy();
 
         // Default player
         this.textures.addImage('player', this.textures.get('player_boy').getSourceImage());
