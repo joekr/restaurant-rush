@@ -333,7 +333,8 @@ class GameScene extends Phaser.Scene {
         table.order = order;
         table.orderTaken = false;
         table.hasFood = false;
-        table.patience = CUSTOMER_PATIENCE;
+        table.patience = ORDER_PATIENCE;
+        table.maxPatience = ORDER_PATIENCE;
 
         // Show order bubble
         const bubble = this.add.container(table.x + 35, table.y - 55);
@@ -364,7 +365,7 @@ class GameScene extends Phaser.Scene {
             if (!table.customer || table.hasFood) continue;
 
             table.patience -= delta;
-            const ratio = Math.max(0, table.patience / CUSTOMER_PATIENCE);
+            const ratio = Math.max(0, table.patience / table.maxPatience);
 
             // Update patience bar
             if (table.patienceBar) {
@@ -496,6 +497,17 @@ class GameScene extends Phaser.Scene {
 
     takeOrder(table) {
         table.orderTaken = true;
+
+        // Reset patience to delivery timer
+        table.patience = DELIVER_PATIENCE;
+        table.maxPatience = DELIVER_PATIENCE;
+
+        // Stop any angry shaking since they just got attended to
+        if (table.shaking) {
+            this.tweens.killTweensOf(table.customer);
+            table.customer.x = table.x;
+            table.shaking = false;
+        }
 
         // Change bubble appearance to show order is taken
         if (table.bubble) {

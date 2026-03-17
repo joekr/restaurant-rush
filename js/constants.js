@@ -59,7 +59,8 @@ const EXTRA_TABLE_POSITIONS = [
 
 // Game settings
 const STARTING_MONEY = 30;
-const CUSTOMER_PATIENCE = 15000; // ms before customer leaves
+const ORDER_PATIENCE = 12000; // ms customer waits to have order taken
+const DELIVER_PATIENCE = 20000; // ms customer waits for food after ordering
 const CUSTOMER_SPAWN_INTERVAL = 6000; // ms between customers
 const DAY_LENGTH = 60000; // 60 seconds per day
 const PLAYER_SPEED = 250;
