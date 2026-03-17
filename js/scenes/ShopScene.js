@@ -130,8 +130,9 @@ class ShopScene extends Phaser.Scene {
         yPos += 30;
 
         if (!this.hasPatio) {
-            this.createShopItem(100, yPos, `Build Patio ($${PATIO_COST})`, `Outdoor seating area with umbrellas and string lights!`, PATIO_COST, () => {
+            this.createShopItem(100, yPos, `Build Patio ($${PATIO_COST})`, `Outdoor seating with umbrellas — comes with 1 table!`, PATIO_COST, () => {
                 this.hasPatio = true;
+                this.patioTables = 1;
                 this.money -= PATIO_COST;
                 this.refreshShop();
             });
