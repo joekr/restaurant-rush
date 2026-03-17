@@ -1,0 +1,66 @@
+// Game constants
+const GAME_WIDTH = 900;
+const GAME_HEIGHT = 600;
+
+// Colors
+const COLORS = {
+    FLOOR: 0xf5e6ca,
+    KITCHEN_FLOOR: 0xe0d0b0,
+    WALL: 0x8b6914,
+    WALL_TOP: 0xa0792a,
+    COUNTER: 0xd4a574,
+    TABLE: 0xc4813d,
+    CHAIR: 0x6b4226,
+    DOOR: 0x4a90d9,
+    PLAYER: 0x4488ff,
+    PLAYER_APRON: 0xffffff,
+    CUSTOMER_HAPPY: 0x44cc44,
+    CUSTOMER_WAITING: 0xcccc44,
+    CUSTOMER_ANGRY: 0xcc4444,
+    MONEY_GREEN: 0x44bb44,
+    UI_BG: 0x2a1a0a,
+    UI_TEXT: '#ffffff',
+    HIGHLIGHT: 0xffdd44,
+};
+
+// Restaurant layout
+const KITCHEN_Y = 80;
+const KITCHEN_HEIGHT = 120;
+const DINING_Y = KITCHEN_Y + KITCHEN_HEIGHT + 20;
+const COUNTER_Y = KITCHEN_Y + KITCHEN_HEIGHT;
+
+// Table positions (will grow as player buys more)
+const STARTING_TABLES = [
+    { x: 200, y: 340 },
+    { x: 450, y: 340 },
+];
+
+// Menu items with cook times and prices
+const MENU_ITEMS = [
+    { name: 'Burger', emoji: '🍔', cookTime: 3000, price: 10, color: 0xcc8833 },
+    { name: 'Pizza', emoji: '🍕', cookTime: 4000, price: 15, color: 0xcc3333 },
+    { name: 'Salad', emoji: '🥗', cookTime: 2000, price: 8, color: 0x33cc33 },
+];
+
+// Unlockable menu items
+const UNLOCKABLE_MENU = [
+    { name: 'Sushi', emoji: '🍣', cookTime: 5000, price: 20, color: 0xff6666, unlockCost: 50 },
+    { name: 'Cake', emoji: '🍰', cookTime: 6000, price: 25, color: 0xff99cc, unlockCost: 80 },
+    { name: 'Taco', emoji: '🌮', cookTime: 3500, price: 12, color: 0xffaa33, unlockCost: 40 },
+];
+
+// Additional table positions for purchase
+const EXTRA_TABLE_POSITIONS = [
+    { x: 700, y: 340 },
+    { x: 200, y: 470 },
+    { x: 450, y: 470 },
+    { x: 700, y: 470 },
+];
+
+// Game settings
+const STARTING_MONEY = 30;
+const CUSTOMER_PATIENCE = 15000; // ms before customer leaves
+const CUSTOMER_SPAWN_INTERVAL = 6000; // ms between customers
+const DAY_LENGTH = 60000; // 60 seconds per day
+const PLAYER_SPEED = 250;
+const INTERACTION_DISTANCE = 60;
