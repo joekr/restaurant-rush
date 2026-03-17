@@ -53,7 +53,7 @@ class MenuScene extends Phaser.Scene {
         playBtn.on('pointerover', () => playBtn.setFillStyle(0x55cc55));
         playBtn.on('pointerout', () => playBtn.setFillStyle(0x44aa44));
         playBtn.on('pointerdown', () => {
-            this.scene.start('GameScene', {
+            this.scene.start('CutsceneScene', {
                 money: STARTING_MONEY,
                 day: 1,
                 ownedTables: STARTING_TABLES.length,

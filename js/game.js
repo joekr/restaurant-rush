@@ -5,7 +5,7 @@ const config = {
     height: GAME_HEIGHT,
     parent: 'game-container',
     backgroundColor: '#1a1a2e',
-    scene: [BootScene, MenuScene, GameScene, ShopScene, GameOverScene],
+    scene: [BootScene, MenuScene, CutsceneScene, GameScene, ShopScene, GameOverScene],
     scale: {
         mode: Phaser.Scale.FIT,
         autoCenter: Phaser.Scale.CENTER_BOTH,
