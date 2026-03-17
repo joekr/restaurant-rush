@@ -79,9 +79,10 @@ class GameScene extends Phaser.Scene {
             this.drawPatio(gfx, PATIO_X, wallThickness);
         }
 
-        // === PASTEL BACKGROUND ===
+        // === WALL BACKGROUND (wallpaper color) ===
         const indoorWidth = this.hasPatio ? PATIO_X + wallThickness : GAME_WIDTH;
-        this.add.rectangle(indoorWidth / 2, GAME_HEIGHT / 2, indoorWidth, GAME_HEIGHT, COLORS.PAPER);
+        const wp = WALLPAPERS.find(w => w.name === this.wallpaper) || WALLPAPERS[0];
+        this.add.rectangle(indoorWidth / 2, GAME_HEIGHT / 2, indoorWidth, GAME_HEIGHT, wp.color);
 
         // === DINING FLOOR — cute tile pattern ===
         const floorTop = COUNTER_Y + 28;
