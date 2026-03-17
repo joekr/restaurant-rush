@@ -24,9 +24,9 @@ const COLORS = {
 };
 
 // Restaurant layout
-const KITCHEN_Y = 80;
-const KITCHEN_HEIGHT = 120;
-const DINING_Y = KITCHEN_Y + KITCHEN_HEIGHT + 20;
+const KITCHEN_Y = 60;
+const KITCHEN_HEIGHT = 100;
+const DINING_Y = KITCHEN_Y + KITCHEN_HEIGHT + 40;
 const COUNTER_Y = KITCHEN_Y + KITCHEN_HEIGHT;
 
 // Table positions (will grow as player buys more)

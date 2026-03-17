@@ -68,7 +68,7 @@ class GameScene extends Phaser.Scene {
         }
 
         // === DINING FLOOR — checkerboard tile ===
-        const floorTop = COUNTER_Y + 10;
+        const floorTop = COUNTER_Y + 28;
         const floorLeft = wallThickness;
         const floorRight = GAME_WIDTH - wallThickness;
         const floorBottom = GAME_HEIGHT - wallThickness;
@@ -154,18 +154,28 @@ class GameScene extends Phaser.Scene {
         gfx.fillStyle(0x88ccff, 0.3);
         gfx.fillEllipse(GAME_WIDTH / 2, KITCHEN_Y + 40, 30, 16);
 
-        // === COUNTER (thick, rounded, cartoony) ===
+        // === COUNTER (big, thick, clearly visible) ===
+        const counterH = 28;
+        const counterTop = COUNTER_Y - 4;
+        // Counter body
+        gfx.fillStyle(0x8B5E34, 1);
+        gfx.fillRoundedRect(wallThickness - 2, counterTop, GAME_WIDTH - wallThickness * 2 + 4, counterH, 6);
+        // Counter top surface
         gfx.fillStyle(COLORS.COUNTER, 1);
-        gfx.fillRoundedRect(wallThickness, COUNTER_Y - 6, GAME_WIDTH - wallThickness * 2, 16, 5);
-        gfx.lineStyle(3, 0x000000, 0.2);
-        gfx.strokeRoundedRect(wallThickness, COUNTER_Y - 6, GAME_WIDTH - wallThickness * 2, 16, 5);
-        // Counter highlight
-        gfx.fillStyle(0xffffff, 0.15);
-        gfx.fillRoundedRect(wallThickness + 4, COUNTER_Y - 4, GAME_WIDTH - wallThickness * 2 - 8, 5, 3);
+        gfx.fillRoundedRect(wallThickness, counterTop, GAME_WIDTH - wallThickness * 2, counterH - 8, 5);
+        // Counter highlight shine
+        gfx.fillStyle(0xffffff, 0.2);
+        gfx.fillRoundedRect(wallThickness + 6, counterTop + 2, GAME_WIDTH - wallThickness * 2 - 12, 8, 4);
+        // Thick outline
+        gfx.lineStyle(3, 0x000000, 0.25);
+        gfx.strokeRoundedRect(wallThickness - 2, counterTop, GAME_WIDTH - wallThickness * 2 + 4, counterH, 6);
+        // Counter front edge detail
+        gfx.fillStyle(0x6b4226, 1);
+        gfx.fillRoundedRect(wallThickness, counterTop + counterH - 8, GAME_WIDTH - wallThickness * 2, 8, { tl: 0, tr: 0, bl: 5, br: 5 });
 
         // === WALL DECORATIONS ===
-        // Picture frames on back wall
-        const frameY = KITCHEN_Y - 18;
+        // Picture frames on back wall (above kitchen)
+        const frameY = KITCHEN_Y - 14;
         this.drawWallFrame(gfx, 160, frameY, '🍕');
         this.drawWallFrame(gfx, 380, frameY, '⭐');
         this.drawWallFrame(gfx, 550, frameY, '🍔');
@@ -312,7 +322,7 @@ class GameScene extends Phaser.Scene {
         this.kitchenZone = { x: GAME_WIDTH / 2, y: COUNTER_Y };
 
         // Pickup indicator
-        this.kitchenText = this.add.text(GAME_WIDTH / 2, COUNTER_Y - 20, '', {
+        this.kitchenText = this.add.text(GAME_WIDTH / 2, COUNTER_Y + 10, '', {
             fontSize: '12px',
             fontFamily: "'Comic Sans MS', sans-serif",
             color: '#333333',
@@ -1100,7 +1110,7 @@ class GameScene extends Phaser.Scene {
         // Show ready food on counter
         this.readyOrders.forEach((order, i) => {
             const x = GAME_WIDTH / 2 - 60 + i * 40;
-            const y = COUNTER_Y;
+            const y = COUNTER_Y + 6;
             const food = this.add.text(x, y, order.item.emoji, {
                 fontSize: '20px',
             }).setOrigin(0.5).setDepth(15);
