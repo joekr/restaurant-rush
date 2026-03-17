@@ -96,6 +96,11 @@ const AI_WAITER_COLORS = [
 ];
 const WAITER_HIRE_COSTS = [40, 70, 110];
 
+// Security guard settings
+const MAX_SECURITY = 2;
+const SECURITY_COSTS = [60, 100];
+const SECURITY_CHASE_DELAY = 2000; // ms before guard reaches robber (per guard, stacks)
+
 // Robber settings
 const ROBBER_STEAL_AMOUNT = 5; // money stolen per second while active
 const ROBBER_SPAWN_CHANCE = 0.008; // chance per frame to spawn (when 2+ customers)

@@ -438,6 +438,38 @@ class BootScene extends Phaser.Scene {
             aiGfx.destroy();
         }
 
+        // Security guard texture — blue uniform, badge
+        const secGfx = this.add.graphics();
+        this.drawPerson(secGfx, {
+            skinColor: 0xddbb99,
+            hairColor: 0x222244,
+            hairStyle: 'buzz',
+            shirtColor: 0x2244aa,
+            pantsColor: 0x1a2266,
+            shoeColor: 0x111111,
+            eyeColor: 0x224488,
+            apron: false,
+            smile: false,
+        });
+        // Badge on chest
+        const scx = 24;
+        secGfx.fillStyle(0xffcc00, 1);
+        secGfx.beginPath();
+        for (let i = 0; i < 5; i++) {
+            const a = (i * 2 * Math.PI / 5) - Math.PI / 2;
+            const ia = a + Math.PI / 5;
+            if (i === 0) secGfx.moveTo(scx + Math.cos(a) * 4, 36 + Math.sin(a) * 4);
+            else secGfx.lineTo(scx + Math.cos(a) * 4, 36 + Math.sin(a) * 4);
+            secGfx.lineTo(scx + Math.cos(ia) * 2, 36 + Math.sin(ia) * 2);
+        }
+        secGfx.closePath();
+        secGfx.fillPath();
+        // Hat brim
+        secGfx.fillStyle(0x1a2266, 1);
+        secGfx.fillRect(scx - 16, 5, 32, 4);
+        secGfx.generateTexture('security', 48, 64);
+        secGfx.destroy();
+
         // Robber texture — dark chibi character with mask
         const robGfx = this.add.graphics();
         this.drawPerson(robGfx, {

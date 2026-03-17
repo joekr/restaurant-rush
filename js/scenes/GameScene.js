@@ -12,6 +12,7 @@ class GameScene extends Phaser.Scene {
         this.ownedWallpapers = data.ownedWallpapers || [];
         this.gameTrack = data.gameTrack || 'rush';
         this.hiredWaiters = data.hiredWaiters || 0;
+        this.hiredSecurity = data.hiredSecurity || 0;
         this.hasPatio = data.hasPatio || false;
         this.patioTables = data.patioTables || 0;
         this.dayTimer = 0;
@@ -1572,7 +1573,12 @@ class GameScene extends Phaser.Scene {
         this.robberBaseX = targetX;
 
         // Alert!
-        this.showStatusMessage('🚨 ROBBER! Press SPACE 3 times! 🚨');
+        if (this.hiredSecurity > 0) {
+            this.showStatusMessage('🚨 ROBBER! Security is on the way! 🚨');
+            this.sendSecurityGuards();
+        } else {
+            this.showStatusMessage('🚨 ROBBER! Press SPACE 3 times! 🚨');
+        }
 
         // Robber hit counter display
         this.robberUI = this.add.text(GAME_WIDTH / 2, GAME_HEIGHT / 2 - 60, '', {
@@ -1653,6 +1659,54 @@ class GameScene extends Phaser.Scene {
         });
     }
 
+    sendSecurityGuards() {
+        // Each guard auto-hits the robber on a timer
+        // More guards = faster response
+        const delayPerHit = SECURITY_CHASE_DELAY / this.hiredSecurity;
+
+        for (let i = 0; i < ROBBER_HITS_NEEDED; i++) {
+            const hitDelay = 800 + delayPerHit * i; // stagger hits
+
+            this.time.delayedCall(hitDelay, () => {
+                if (!this.scene.isActive() || !this.robberActive) return;
+
+                // Spawn a guard sprite running to the robber
+                const guard = this.add.image(this.doorX, this.doorY, 'security');
+                guard.setDepth(19);
+
+                const robberX = this.robber ? this.robber.x : GAME_WIDTH / 2;
+                const robberY = this.robber ? this.robber.y : 350;
+
+                this.tweens.add({
+                    targets: guard,
+                    x: robberX + (i % 2 === 0 ? -25 : 25),
+                    y: robberY,
+                    duration: 400,
+                    ease: 'Power2',
+                    onComplete: () => {
+                        if (this.robberActive) {
+                            this.hitRobber();
+                            this.showFloatingText(robberX, robberY - 40, '🛡️', '#4488ff');
+                        }
+                        // Guard runs back out after a beat
+                        this.time.delayedCall(600, () => {
+                            if (!this.scene.isActive()) { guard.destroy(); return; }
+                            this.tweens.add({
+                                targets: guard,
+                                x: this.doorX,
+                                y: this.doorY,
+                                alpha: 0,
+                                duration: 600,
+                                ease: 'Power2',
+                                onComplete: () => guard.destroy(),
+                            });
+                        });
+                    },
+                });
+            });
+        }
+    }
+
     // --- Day Timer ---
 
     updateDayTimer(delta) {
@@ -1723,6 +1777,7 @@ class GameScene extends Phaser.Scene {
                 ownedWallpapers: this.ownedWallpapers,
                 gameTrack: this.gameTrack,
                 hiredWaiters: this.hiredWaiters,
+                hiredSecurity: this.hiredSecurity,
                 hasPatio: this.hasPatio,
                 patioTables: this.patioTables,
                 dayEarnings: this.dayEarnings,

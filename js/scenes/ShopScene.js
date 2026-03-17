@@ -12,6 +12,7 @@ class ShopScene extends Phaser.Scene {
         this.ownedWallpapers = data.ownedWallpapers || [];
         this.gameTrack = data.gameTrack || 'rush';
         this.hiredWaiters = data.hiredWaiters || 0;
+        this.hiredSecurity = data.hiredSecurity || 0;
         this.hasPatio = data.hasPatio || false;
         this.patioTables = data.patioTables || 0;
         this.dayEarnings = data.dayEarnings || 0;
@@ -86,6 +87,7 @@ class ShopScene extends Phaser.Scene {
                 ownedWallpapers: [...this.ownedWallpapers],
                 gameTrack: this.gameTrack,
                 hiredWaiters: this.hiredWaiters,
+                hiredSecurity: this.hiredSecurity,
                 hasPatio: this.hasPatio,
                 patioTables: this.patioTables,
             });
@@ -199,6 +201,42 @@ class ShopScene extends Phaser.Scene {
             });
         }
         yPos += 45 + this.hiredWaiters * 22;
+
+        // --- Security Section ---
+        this.add.text(100, yPos, '🛡️ Security', {
+            fontSize: '18px',
+            fontFamily: "'Comic Sans MS', sans-serif",
+            color: '#ffaa44',
+        });
+        yPos += 30;
+
+        if (this.hiredSecurity < MAX_SECURITY) {
+            const cost = SECURITY_COSTS[this.hiredSecurity];
+            const guardNum = this.hiredSecurity + 1;
+            const desc = this.hiredSecurity === 0
+                ? 'Auto-chases robbers when they appear!'
+                : 'Faster response — guards work together!';
+            this.createShopItem(100, yPos, `Hire Guard #${guardNum} ($${cost})`, `🛡️ ${desc}`, cost, () => {
+                this.hiredSecurity++;
+                this.money -= cost;
+                this.refreshShop();
+            });
+        } else {
+            this.add.text(120, yPos + 4, '✅ Full security team hired!', {
+                fontSize: '13px',
+                fontFamily: "'Comic Sans MS', sans-serif",
+                color: '#888888',
+            });
+        }
+
+        for (let i = 0; i < this.hiredSecurity; i++) {
+            this.add.text(120, yPos + (this.hiredSecurity < MAX_SECURITY ? 38 : 22) + i * 22, `✅ Guard #${i + 1} — on duty!`, {
+                fontSize: '12px',
+                fontFamily: "'Comic Sans MS', sans-serif",
+                color: '#888888',
+            });
+        }
+        yPos += 45 + this.hiredSecurity * 22;
 
         // --- Food Section ---
         this.add.text(100, yPos, '🍽️ New Menu Items', {
@@ -371,6 +409,7 @@ class ShopScene extends Phaser.Scene {
             ownedWallpapers: [...this.ownedWallpapers],
             gameTrack: this.gameTrack,
             hiredWaiters: this.hiredWaiters,
+                hiredSecurity: this.hiredSecurity,
             hasPatio: this.hasPatio,
             patioTables: this.patioTables,
             dayEarnings: this.dayEarnings,
