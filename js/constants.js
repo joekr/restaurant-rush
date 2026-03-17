@@ -2,23 +2,29 @@
 const GAME_WIDTH = 900;
 const GAME_HEIGHT = 600;
 
-// Colors
+// Colors — doodle / notebook paper palette
 const COLORS = {
-    FLOOR: 0xf5e6ca,
-    KITCHEN_FLOOR: 0xe0d0b0,
-    WALL: 0x8b6914,
-    WALL_TOP: 0xa0792a,
-    COUNTER: 0xd4a574,
-    TABLE: 0xc4813d,
-    CHAIR: 0x6b4226,
-    DOOR: 0x4a90d9,
+    PAPER: 0xfff8e7,
+    PAPER_LINES: 0xaaccee,
+    INK: 0x333333,
+    INK_DARK: 0x222222,
+    PENCIL: 0x999999,
+    MARGIN_RED: 0xdd8888,
+    FLOOR: 0xfff8e7,
+    KITCHEN_FLOOR: 0xfff0d4,
+    WALL: 0x444444,
+    WALL_TOP: 0x555555,
+    COUNTER: 0x8B7355,
+    TABLE: 0x997755,
+    CHAIR: 0x665544,
+    DOOR: 0x886644,
     PLAYER: 0x4488ff,
     PLAYER_APRON: 0xffffff,
-    CUSTOMER_HAPPY: 0x44cc44,
-    CUSTOMER_WAITING: 0xcccc44,
-    CUSTOMER_ANGRY: 0xcc4444,
+    CUSTOMER_HAPPY: 0x55aa55,
+    CUSTOMER_WAITING: 0xbbaa44,
+    CUSTOMER_ANGRY: 0xcc5544,
     MONEY_GREEN: 0x44bb44,
-    UI_BG: 0x2a1a0a,
+    UI_BG: 0x3a3530,
     UI_TEXT: '#ffffff',
     HIGHLIGHT: 0xffdd44,
 };
