@@ -265,7 +265,8 @@ class GameScene extends Phaser.Scene {
         const dy = waiter.targetY - waiter.y;
         const dist = Math.sqrt(dx * dx + dy * dy);
 
-        if (dist > 5) {
+        const isMoving = dist > 5;
+        if (isMoving) {
             const speed = AI_WAITER_SPEED * (delta / 1000);
             const nx = dx / dist;
             const ny = dy / dist;
@@ -273,6 +274,17 @@ class GameScene extends Phaser.Scene {
             waiter.y += ny * speed;
             waiter.x = Phaser.Math.Clamp(waiter.x, 40, GAME_WIDTH - 40);
             waiter.y = Phaser.Math.Clamp(waiter.y, COUNTER_Y + 20, GAME_HEIGHT - 40);
+
+            // Bobbing while moving
+            waiter.bobTime = (waiter.bobTime || 0) + delta * 0.007;
+            const bob = Math.sin(waiter.bobTime) * 2;
+            waiter.sprite.y = waiter.y + bob;
+
+            // Lean in direction of movement
+            waiter.sprite.rotation = Phaser.Math.Linear(waiter.sprite.rotation, nx * 0.08, 0.12);
+        } else {
+            waiter.sprite.y = waiter.y;
+            waiter.sprite.rotation = Phaser.Math.Linear(waiter.sprite.rotation, 0, 0.12);
         }
     }
 
@@ -574,7 +586,7 @@ class GameScene extends Phaser.Scene {
             vy /= len;
         }
 
-        // Apply movement
+        // Apply movement with smoothing
         const speed = PLAYER_SPEED * (delta / 1000);
         this.player.x += vx * speed;
         this.player.y += vy * speed;
@@ -583,9 +595,21 @@ class GameScene extends Phaser.Scene {
         this.player.x = Phaser.Math.Clamp(this.player.x, 40, GAME_WIDTH - 40);
         this.player.y = Phaser.Math.Clamp(this.player.y, COUNTER_Y + 20, GAME_HEIGHT - 40);
 
+        // Smooth bobbing while moving
+        const isMoving = vx !== 0 || vy !== 0;
+        if (isMoving) {
+            this.playerBobTime = (this.playerBobTime || 0) + delta * 0.008;
+            const bob = Math.sin(this.playerBobTime) * 2;
+            this.player.y += bob;
+            // Lean slightly in movement direction
+            this.player.rotation = Phaser.Math.Linear(this.player.rotation, vx * 0.1, 0.15);
+        } else {
+            this.player.rotation = Phaser.Math.Linear(this.player.rotation, 0, 0.15);
+        }
+
         // Update highlight and carry text position
-        this.playerHighlight.setPosition(this.player.x, this.player.y + 5);
-        this.carryText.setPosition(this.player.x + 20, this.player.y - 15);
+        this.playerHighlight.setPosition(this.player.x, this.player.y + 8);
+        this.carryText.setPosition(this.player.x + 22, this.player.y - 18);
     }
 
     // --- Customer System ---
@@ -601,13 +625,13 @@ class GameScene extends Phaser.Scene {
         const customer = this.add.image(this.doorX, this.doorY, 'customer');
         customer.setDepth(5);
 
-        // Walk to table
+        // Walk to table smoothly
         this.tweens.add({
             targets: customer,
             x: table.x,
             y: table.y - 30,
-            duration: 1000,
-            ease: 'Power2',
+            duration: 1200,
+            ease: 'Sine.easeInOut',
             onComplete: () => {
                 this.seatCustomer(customer, table);
             },
@@ -713,13 +737,13 @@ class GameScene extends Phaser.Scene {
         this.tweens.killTweensOf(customer);
         table.shaking = false;
 
-        // Walk out
+        // Walk out smoothly
         this.tweens.add({
             targets: customer,
             x: this.doorX,
             y: this.doorY,
-            duration: 800,
-            ease: 'Power2',
+            duration: 1000,
+            ease: 'Sine.easeInOut',
             onComplete: () => {
                 customer.destroy();
             },

@@ -10,6 +10,11 @@ const config = {
         mode: Phaser.Scale.FIT,
         autoCenter: Phaser.Scale.CENTER_BOTH,
     },
+    render: {
+        antialias: true,
+        antialiasGL: true,
+        pixelArt: false,
+    },
 };
 
 const game = new Phaser.Game(config);

@@ -18,28 +18,28 @@ class BootScene extends Phaser.Scene {
         gfx.fillStyle(0x000000, 0.15);
         gfx.fillEllipse(cx, 60, 24, 6);
 
-        // Legs (rounded)
+        // Legs (rounded capsules)
         gfx.fillStyle(opts.pantsColor, 1);
-        gfx.fillRoundedRect(cx - 11, 44, 9, 16, 3); // left leg
-        gfx.fillRoundedRect(cx + 2, 44, 9, 16, 3);  // right leg
+        gfx.fillRoundedRect(cx - 11, 44, 9, 16, 4); // left leg
+        gfx.fillRoundedRect(cx + 2, 44, 9, 16, 4);  // right leg
 
-        // Shoes
+        // Shoes (rounded)
         gfx.fillStyle(opts.shoeColor || 0x333333, 1);
-        gfx.fillRoundedRect(cx - 12, 55, 11, 6, 2);
-        gfx.fillRoundedRect(cx + 1, 55, 11, 6, 2);
+        gfx.fillRoundedRect(cx - 13, 55, 12, 6, 3);
+        gfx.fillRoundedRect(cx + 1, 55, 12, 6, 3);
 
-        // Body (round torso)
+        // Body (round/elliptical torso)
         gfx.fillStyle(opts.shirtColor, 1);
-        gfx.fillRoundedRect(cx - 13, 28, 26, 20, 8);
+        gfx.fillEllipse(cx, 38, 28, 22);
 
         // Apron (if waiter)
         if (opts.apron) {
             gfx.fillStyle(opts.apronColor || 0xffffff, 1);
-            gfx.fillRoundedRect(cx - 10, 30, 20, 16, 4);
+            gfx.fillEllipse(cx, 39, 22, 16);
             // Apron strings
-            gfx.lineStyle(1, opts.apronColor || 0xffffff, 0.7);
-            gfx.lineBetween(cx - 10, 32, cx - 13, 28);
-            gfx.lineBetween(cx + 10, 32, cx + 13, 28);
+            gfx.lineStyle(1.5, opts.apronColor || 0xffffff, 0.6);
+            gfx.lineBetween(cx - 8, 32, cx - 14, 30);
+            gfx.lineBetween(cx + 8, 32, cx + 14, 30);
         }
 
         // Arms (little round nubs)
