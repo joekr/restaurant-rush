@@ -23,6 +23,9 @@ class GameScene extends Phaser.Scene {
     }
 
     create() {
+        // Switch to game music
+        musicManager.playGameMusic();
+
         this.drawRestaurant();
         this.createTables();
         this.createKitchen();

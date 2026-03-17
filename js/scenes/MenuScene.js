@@ -7,6 +7,16 @@ class MenuScene extends Phaser.Scene {
         const cx = GAME_WIDTH / 2;
         const cy = GAME_HEIGHT / 2;
 
+        // Start menu music on first click (browser requires user interaction for audio)
+        this.input.once('pointerdown', () => {
+            musicManager.playMenuMusic();
+        });
+
+        // If returning from game, music context already exists
+        if (musicManager.ctx) {
+            musicManager.playMenuMusic();
+        }
+
         // Background - warm pizza-colored base
         this.add.rectangle(cx, cy, GAME_WIDTH, GAME_HEIGHT, 0xd48b2a);
 
@@ -71,6 +81,23 @@ class MenuScene extends Phaser.Scene {
                 color: '#cccccc',
             }).setOrigin(0.5);
         });
+
+        // Mute button
+        const muteText = this.add.text(GAME_WIDTH - 20, GAME_HEIGHT - 20, '🔊', {
+            fontSize: '24px',
+        }).setOrigin(1, 1).setInteractive({ useHandCursor: true });
+
+        muteText.on('pointerdown', () => {
+            const on = musicManager.toggleMute();
+            muteText.setText(on ? '🔊' : '🔇');
+        });
+
+        // Click anywhere hint for audio
+        this.add.text(cx, 540, '🎵 Click anywhere to start music', {
+            fontSize: '13px',
+            fontFamily: "'Comic Sans MS', sans-serif",
+            color: '#666666',
+        }).setOrigin(0.5);
     }
 
     drawPizzaBackground() {
