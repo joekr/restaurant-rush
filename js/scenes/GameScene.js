@@ -1033,6 +1033,26 @@ class GameScene extends Phaser.Scene {
             strokeThickness: 3,
         }).setOrigin(1, 0).setDepth(21);
 
+        // Grocery store button (top right corner)
+        const groceryBtn = this.add.rectangle(GAME_WIDTH - 75, 25, 90, 30, 0x7e57c2, 0.9)
+            .setInteractive({ useHandCursor: true })
+            .setStrokeStyle(2, 0x4a148c)
+            .setDepth(21);
+        this.add.text(GAME_WIDTH - 75, 25, '🛒 Store', {
+            fontSize: '13px',
+            fontFamily: "'Comic Sans MS', sans-serif",
+            color: '#ffffff',
+            fontStyle: 'bold',
+        }).setOrigin(0.5).setDepth(22);
+
+        groceryBtn.on('pointerover', () => groceryBtn.setFillStyle(0x9575cd));
+        groceryBtn.on('pointerout', () => groceryBtn.setFillStyle(0x7e57c2, 0.9));
+        groceryBtn.on('pointerdown', () => this.goToGrocery());
+
+        // Move timer to the left of the grocery button
+        this.timerText.setOrigin(1, 0);
+        this.timerText.x = GAME_WIDTH - 125;
+
         // Carrying display
         this.carryingLabel = this.add.text(GAME_WIDTH / 2, GAME_HEIGHT - 25, '', {
             fontSize: '16px',
@@ -1758,6 +1778,24 @@ class GameScene extends Phaser.Scene {
 
                 this.goToNextScene();
             });
+        });
+    }
+
+    goToGrocery() {
+        // Pause the game and go to grocery store
+        this.scene.start('GroceryScene', {
+            money: this.money,
+            day: this.day,
+            ownedTables: this.ownedTables,
+            unlockedFood: [...this.unlockedFood],
+            wallpaper: this.wallpaper,
+            ownedWallpapers: this.ownedWallpapers,
+            gameTrack: this.gameTrack,
+            character: this.character,
+            hiredWaiters: this.hiredWaiters,
+            hiredSecurity: this.hiredSecurity,
+            hasPatio: this.hasPatio,
+            patioTables: this.patioTables,
         });
     }
 

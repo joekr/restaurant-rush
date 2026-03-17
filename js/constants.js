@@ -48,11 +48,34 @@ const MENU_ITEMS = [
     { name: 'Salad', emoji: '🥗', cookTime: 2000, price: 8, color: 0x33cc33 },
 ];
 
-// Unlockable menu items
+// Unlockable menu items (legacy — kept for save compat)
 const UNLOCKABLE_MENU = [
     { name: 'Sushi', emoji: '🍣', cookTime: 5000, price: 20, color: 0xff6666, unlockCost: 50 },
     { name: 'Cake', emoji: '🍰', cookTime: 6000, price: 25, color: 0xff99cc, unlockCost: 80 },
     { name: 'Taco', emoji: '🌮', cookTime: 3500, price: 12, color: 0xffaa33, unlockCost: 40 },
+];
+
+// Grocery store — all buyable food items
+const GROCERY_ITEMS = [
+    // Cheap & fast
+    { name: 'Fries', emoji: '🍟', cookTime: 1500, price: 6, cost: 15, category: 'Fast Food' },
+    { name: 'Hot Dog', emoji: '🌭', cookTime: 2000, price: 7, cost: 15, category: 'Fast Food' },
+    { name: 'Sandwich', emoji: '🥪', cookTime: 2000, price: 8, cost: 18, category: 'Fast Food' },
+    { name: 'Popcorn', emoji: '🍿', cookTime: 1000, price: 5, cost: 12, category: 'Fast Food' },
+    // Mid tier
+    { name: 'Sushi', emoji: '🍣', cookTime: 5000, price: 20, cost: 50, category: 'Asian' },
+    { name: 'Taco', emoji: '🌮', cookTime: 3500, price: 12, cost: 30, category: 'Mexican' },
+    { name: 'Ramen', emoji: '🍜', cookTime: 4500, price: 18, cost: 45, category: 'Asian' },
+    { name: 'Curry', emoji: '🍛', cookTime: 4000, price: 16, cost: 40, category: 'Asian' },
+    { name: 'Pasta', emoji: '🍝', cookTime: 3500, price: 14, cost: 35, category: 'Italian' },
+    // Premium
+    { name: 'Steak', emoji: '🥩', cookTime: 6000, price: 30, cost: 75, category: 'Premium' },
+    { name: 'Lobster', emoji: '🦞', cookTime: 7000, price: 35, cost: 90, category: 'Premium' },
+    { name: 'Cake', emoji: '🍰', cookTime: 5000, price: 22, cost: 55, category: 'Dessert' },
+    { name: 'Ice Cream', emoji: '🍨', cookTime: 1500, price: 10, cost: 25, category: 'Dessert' },
+    { name: 'Donut', emoji: '🍩', cookTime: 1000, price: 8, cost: 20, category: 'Dessert' },
+    { name: 'Pancakes', emoji: '🥞', cookTime: 3000, price: 12, cost: 28, category: 'Breakfast' },
+    { name: 'Waffle', emoji: '🧇', cookTime: 3000, price: 11, cost: 26, category: 'Breakfast' },
 ];
 
 // Additional indoor table positions for purchase
