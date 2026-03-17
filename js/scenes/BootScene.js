@@ -719,7 +719,7 @@ class BootScene extends Phaser.Scene {
                 // Bow tie (boy) or bow (girl) — drawn based on opts.accessory
                 if (opts.accessory === 'bowtie') {
                     // Bow tie at neck area
-                    const bty = bodyTop + 2;
+                    const bty = 30; // neck area (bodyY=40 minus bodyRy=12 + 2)
                     gfx.fillStyle(opts.accessoryColor || 0xcc2222, 1);
                     gfx.fillTriangle(cx - 7, bty, cx, bty - 4, cx, bty + 4);
                     gfx.fillTriangle(cx + 7, bty, cx, bty - 4, cx, bty + 4);
