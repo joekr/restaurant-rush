@@ -53,53 +53,204 @@ class GameScene extends Phaser.Scene {
     }
 
     drawRestaurant() {
-        // Get wallpaper color
         const wp = WALLPAPERS.find(w => w.name === this.wallpaper) || WALLPAPERS[0];
         const wallColor = wp.color;
+        const wallThickness = 28;
+        const gfx = this.add.graphics();
 
-        // Entire background is the wallpaper color (walls everywhere)
+        // === WALLS (wallpaper color fills everything) ===
         this.add.rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, GAME_WIDTH, GAME_HEIGHT, wallColor);
 
-        // Floor (dining area) — inset from walls
-        const wallThickness = 25;
-        const floorTop = COUNTER_Y + 8;
-        const floorHeight = GAME_HEIGHT - floorTop - wallThickness;
-        this.add.rectangle(GAME_WIDTH / 2, floorTop + floorHeight / 2, GAME_WIDTH - wallThickness * 2, floorHeight, COLORS.FLOOR);
+        // Wallpaper pattern — subtle lighter stripes
+        gfx.fillStyle(0xffffff, 0.04);
+        for (let sx = 0; sx < GAME_WIDTH; sx += 30) {
+            gfx.fillRect(sx, 0, 14, GAME_HEIGHT);
+        }
 
-        // Kitchen area floor
-        this.add.rectangle(GAME_WIDTH / 2, KITCHEN_Y + KITCHEN_HEIGHT / 2, GAME_WIDTH - wallThickness * 2, KITCHEN_HEIGHT, COLORS.KITCHEN_FLOOR);
+        // === DINING FLOOR — checkerboard tile ===
+        const floorTop = COUNTER_Y + 10;
+        const floorLeft = wallThickness;
+        const floorRight = GAME_WIDTH - wallThickness;
+        const floorBottom = GAME_HEIGHT - wallThickness;
+        const tileSize = 32;
 
-        // Wall trim lines for depth
-        const gfx = this.add.graphics();
-        // Bottom edge of back wall
+        // Floor base
+        gfx.fillStyle(COLORS.FLOOR, 1);
+        gfx.fillRoundedRect(floorLeft, floorTop, floorRight - floorLeft, floorBottom - floorTop, 6);
+
+        // Checkerboard pattern
+        for (let tx = floorLeft; tx < floorRight; tx += tileSize) {
+            for (let ty = floorTop; ty < floorBottom; ty += tileSize) {
+                const col = Math.floor((tx - floorLeft) / tileSize);
+                const row = Math.floor((ty - floorTop) / tileSize);
+                if ((col + row) % 2 === 0) {
+                    const tw = Math.min(tileSize, floorRight - tx);
+                    const th = Math.min(tileSize, floorBottom - ty);
+                    gfx.fillStyle(0x000000, 0.06);
+                    gfx.fillRect(tx, ty, tw, th);
+                }
+            }
+        }
+
+        // Floor outline
+        gfx.lineStyle(3, 0x000000, 0.2);
+        gfx.strokeRoundedRect(floorLeft, floorTop, floorRight - floorLeft, floorBottom - floorTop, 6);
+
+        // === KITCHEN FLOOR ===
+        gfx.fillStyle(COLORS.KITCHEN_FLOOR, 1);
+        gfx.fillRoundedRect(wallThickness, KITCHEN_Y, GAME_WIDTH - wallThickness * 2, KITCHEN_HEIGHT, 4);
+
+        // Kitchen tile pattern (smaller)
+        for (let tx = wallThickness; tx < GAME_WIDTH - wallThickness; tx += 20) {
+            for (let ty = KITCHEN_Y; ty < KITCHEN_Y + KITCHEN_HEIGHT; ty += 20) {
+                const col = Math.floor((tx - wallThickness) / 20);
+                const row = Math.floor((ty - KITCHEN_Y) / 20);
+                if ((col + row) % 2 === 0) {
+                    gfx.fillStyle(0x000000, 0.04);
+                    gfx.fillRect(tx, ty, Math.min(20, GAME_WIDTH - wallThickness - tx), Math.min(20, KITCHEN_Y + KITCHEN_HEIGHT - ty));
+                }
+            }
+        }
+
         gfx.lineStyle(2, 0x000000, 0.15);
-        gfx.lineBetween(wallThickness, KITCHEN_Y - 2, GAME_WIDTH - wallThickness, KITCHEN_Y - 2);
-        // Top edge of counter
-        gfx.lineStyle(2, 0x000000, 0.1);
-        gfx.lineBetween(wallThickness, COUNTER_Y - 2, GAME_WIDTH - wallThickness, COUNTER_Y - 2);
-        // Inner wall edges
-        gfx.lineStyle(1, 0x000000, 0.08);
-        gfx.lineBetween(wallThickness, floorTop, wallThickness, GAME_HEIGHT - wallThickness);
-        gfx.lineBetween(GAME_WIDTH - wallThickness, floorTop, GAME_WIDTH - wallThickness, GAME_HEIGHT - wallThickness);
-        gfx.lineBetween(wallThickness, GAME_HEIGHT - wallThickness, GAME_WIDTH - wallThickness, GAME_HEIGHT - wallThickness);
+        gfx.strokeRoundedRect(wallThickness, KITCHEN_Y, GAME_WIDTH - wallThickness * 2, KITCHEN_HEIGHT, 4);
 
-        // Counter
-        this.add.rectangle(GAME_WIDTH / 2, COUNTER_Y, GAME_WIDTH - wallThickness * 2, 12, COLORS.COUNTER);
-        // Subtle counter shadow
-        this.add.rectangle(GAME_WIDTH / 2, COUNTER_Y + 6, GAME_WIDTH - wallThickness * 2, 4, 0x000000).setAlpha(0.08);
+        // === KITCHEN APPLIANCES ===
+        // Stove
+        gfx.fillStyle(0x555555, 1);
+        gfx.fillRoundedRect(wallThickness + 20, KITCHEN_Y + 15, 60, 45, 6);
+        gfx.lineStyle(2.5, 0x333333, 1);
+        gfx.strokeRoundedRect(wallThickness + 20, KITCHEN_Y + 15, 60, 45, 6);
+        // Burners
+        gfx.lineStyle(2, 0xff6633, 0.7);
+        gfx.strokeCircle(wallThickness + 38, KITCHEN_Y + 30, 7);
+        gfx.strokeCircle(wallThickness + 62, KITCHEN_Y + 30, 7);
+        gfx.lineStyle(2, 0xff6633, 0.4);
+        gfx.strokeCircle(wallThickness + 38, KITCHEN_Y + 48, 6);
+        gfx.strokeCircle(wallThickness + 62, KITCHEN_Y + 48, 6);
 
-        // Door
-        this.doorX = GAME_WIDTH - 60;
+        // Fridge
+        gfx.fillStyle(0xcccccc, 1);
+        gfx.fillRoundedRect(GAME_WIDTH - wallThickness - 80, KITCHEN_Y + 10, 50, 55, 6);
+        gfx.lineStyle(2.5, 0x999999, 1);
+        gfx.strokeRoundedRect(GAME_WIDTH - wallThickness - 80, KITCHEN_Y + 10, 50, 55, 6);
+        // Fridge handle
+        gfx.lineStyle(3, 0x888888, 1);
+        gfx.lineBetween(GAME_WIDTH - wallThickness - 36, KITCHEN_Y + 20, GAME_WIDTH - wallThickness - 36, KITCHEN_Y + 55);
+        // Fridge line
+        gfx.lineStyle(1, 0x999999, 0.5);
+        gfx.lineBetween(GAME_WIDTH - wallThickness - 78, KITCHEN_Y + 38, GAME_WIDTH - wallThickness - 32, KITCHEN_Y + 38);
+
+        // Sink
+        gfx.fillStyle(0xdddddd, 1);
+        gfx.fillRoundedRect(GAME_WIDTH / 2 - 25, KITCHEN_Y + 20, 50, 35, 8);
+        gfx.lineStyle(2, 0xaaaaaa, 1);
+        gfx.strokeRoundedRect(GAME_WIDTH / 2 - 25, KITCHEN_Y + 20, 50, 35, 8);
+        // Faucet
+        gfx.fillStyle(0x999999, 1);
+        gfx.fillRoundedRect(GAME_WIDTH / 2 - 3, KITCHEN_Y + 12, 6, 12, 2);
+        gfx.fillCircle(GAME_WIDTH / 2, KITCHEN_Y + 12, 5);
+        // Water
+        gfx.fillStyle(0x88ccff, 0.3);
+        gfx.fillEllipse(GAME_WIDTH / 2, KITCHEN_Y + 40, 30, 16);
+
+        // === COUNTER (thick, rounded, cartoony) ===
+        gfx.fillStyle(COLORS.COUNTER, 1);
+        gfx.fillRoundedRect(wallThickness, COUNTER_Y - 6, GAME_WIDTH - wallThickness * 2, 16, 5);
+        gfx.lineStyle(3, 0x000000, 0.2);
+        gfx.strokeRoundedRect(wallThickness, COUNTER_Y - 6, GAME_WIDTH - wallThickness * 2, 16, 5);
+        // Counter highlight
+        gfx.fillStyle(0xffffff, 0.15);
+        gfx.fillRoundedRect(wallThickness + 4, COUNTER_Y - 4, GAME_WIDTH - wallThickness * 2 - 8, 5, 3);
+
+        // === WALL DECORATIONS ===
+        // Picture frames on back wall
+        const frameY = KITCHEN_Y - 18;
+        this.drawWallFrame(gfx, 160, frameY, '🍕');
+        this.drawWallFrame(gfx, 380, frameY, '⭐');
+        this.drawWallFrame(gfx, 550, frameY, '🍔');
+        this.drawWallFrame(gfx, 740, frameY, '❤️');
+
+        // Wall sconce lights on side walls
+        this.drawWallLight(gfx, wallThickness + 2, 320);
+        this.drawWallLight(gfx, GAME_WIDTH - wallThickness - 2, 320);
+        this.drawWallLight(gfx, wallThickness + 2, 460);
+        this.drawWallLight(gfx, GAME_WIDTH - wallThickness - 2, 460);
+
+        // Baseboard trim
+        gfx.fillStyle(0x000000, 0.12);
+        gfx.fillRect(wallThickness, floorBottom - 4, floorRight - floorLeft, 4);
+        gfx.fillRect(wallThickness, floorTop, 4, floorBottom - floorTop);
+        gfx.fillRect(floorRight - 4, floorTop, 4, floorBottom - floorTop);
+
+        // === DOOR (rounded, cartoony) ===
+        this.doorX = GAME_WIDTH - 65;
         this.doorY = GAME_HEIGHT - wallThickness;
-        this.add.rectangle(this.doorX, this.doorY, 60, wallThickness, COLORS.DOOR);
-        this.add.text(this.doorX, this.doorY, '🚪', { fontSize: '16px' }).setOrigin(0.5);
+        gfx.fillStyle(0x8B4513, 1);
+        gfx.fillRoundedRect(this.doorX - 28, this.doorY - 14, 56, wallThickness + 4, { tl: 8, tr: 8, bl: 0, br: 0 });
+        gfx.lineStyle(3, 0x000000, 0.25);
+        gfx.strokeRoundedRect(this.doorX - 28, this.doorY - 14, 56, wallThickness + 4, { tl: 8, tr: 8, bl: 0, br: 0 });
+        // Door handle
+        gfx.fillStyle(0xffcc00, 1);
+        gfx.fillCircle(this.doorX + 14, this.doorY, 4);
+        gfx.lineStyle(1.5, 0x000000, 0.3);
+        gfx.strokeCircle(this.doorX + 14, this.doorY, 4);
+        // Door window
+        gfx.fillStyle(0x88ccff, 0.5);
+        gfx.fillRoundedRect(this.doorX - 16, this.doorY - 10, 24, 12, 3);
 
-        // Kitchen label
-        this.add.text(GAME_WIDTH / 2, KITCHEN_Y + 10, '👨‍🍳 KITCHEN', {
-            fontSize: '14px',
+        // "OPEN" sign above door
+        this.add.text(this.doorX, this.doorY - 26, 'OPEN', {
+            fontSize: '10px',
             fontFamily: "'Comic Sans MS', sans-serif",
-            color: '#666666',
+            color: '#ff4444',
+            stroke: '#000000',
+            strokeThickness: 2,
+            fontStyle: 'bold',
         }).setOrigin(0.5);
+
+        // === KITCHEN LABEL ===
+        // Chalkboard sign
+        gfx.fillStyle(0x2a3a2a, 1);
+        gfx.fillRoundedRect(GAME_WIDTH / 2 - 50, KITCHEN_Y + 2, 100, 22, 4);
+        gfx.lineStyle(2, 0x8B6914, 1);
+        gfx.strokeRoundedRect(GAME_WIDTH / 2 - 50, KITCHEN_Y + 2, 100, 22, 4);
+
+        this.add.text(GAME_WIDTH / 2, KITCHEN_Y + 13, '👨‍🍳 KITCHEN', {
+            fontSize: '12px',
+            fontFamily: "'Comic Sans MS', sans-serif",
+            color: '#ffffff',
+        }).setOrigin(0.5);
+
+        // === DECORATIVE PLANTS ===
+        this.add.text(wallThickness + 12, floorTop + 10, '🪴', { fontSize: '22px' }).setOrigin(0.5);
+        this.add.text(GAME_WIDTH - wallThickness - 12, floorTop + 10, '🪴', { fontSize: '22px' }).setOrigin(0.5);
+    }
+
+    drawWallFrame(gfx, x, y, emoji) {
+        // Frame background
+        gfx.fillStyle(0xffffff, 0.2);
+        gfx.fillRoundedRect(x - 16, y - 14, 32, 28, 4);
+        gfx.lineStyle(2.5, 0x8B6914, 0.8);
+        gfx.strokeRoundedRect(x - 16, y - 14, 32, 28, 4);
+        // Emoji inside frame
+        this.add.text(x, y, emoji, { fontSize: '16px' }).setOrigin(0.5);
+    }
+
+    drawWallLight(gfx, x, y) {
+        // Light fixture bracket
+        gfx.fillStyle(0x8B6914, 1);
+        gfx.fillRoundedRect(x - 4, y - 8, 8, 10, 2);
+        // Light glow
+        gfx.fillStyle(0xffffaa, 0.15);
+        gfx.fillCircle(x, y + 8, 18);
+        gfx.fillStyle(0xffffaa, 0.25);
+        gfx.fillCircle(x, y + 6, 8);
+        // Bulb
+        gfx.fillStyle(0xffeeaa, 1);
+        gfx.fillCircle(x, y + 4, 5);
+        gfx.lineStyle(1, 0x000000, 0.15);
+        gfx.strokeCircle(x, y + 4, 5);
     }
 
     createTables() {

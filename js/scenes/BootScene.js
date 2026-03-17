@@ -190,22 +190,43 @@ class BootScene extends Phaser.Scene {
         custGfx.generateTexture('customer', 48, 64);
         custGfx.destroy();
 
-        // Table
+        // Table (cartoony with tablecloth and shadow)
         const tableGfx = this.add.graphics();
+        // Table shadow
+        tableGfx.fillStyle(0x000000, 0.12);
+        tableGfx.fillEllipse(34, 40, 62, 18);
+        // Table legs
+        tableGfx.fillStyle(0x6b3a1a, 1);
+        tableGfx.fillRoundedRect(10, 28, 6, 16, 2);
+        tableGfx.fillRoundedRect(52, 28, 6, 16, 2);
+        // Table top (rounded, thick)
         tableGfx.fillStyle(COLORS.TABLE, 1);
-        tableGfx.fillRoundedRect(0, 0, 64, 48, 8);
-        tableGfx.lineStyle(2, 0x8b5e34, 1);
-        tableGfx.strokeRoundedRect(0, 0, 64, 48, 8);
-        tableGfx.generateTexture('table', 64, 48);
+        tableGfx.fillRoundedRect(2, 8, 64, 26, 10);
+        // Tablecloth highlight
+        tableGfx.fillStyle(0xffffff, 0.15);
+        tableGfx.fillRoundedRect(6, 10, 56, 10, 6);
+        // Thick outline
+        tableGfx.lineStyle(2.5, 0x000000, 0.25);
+        tableGfx.strokeRoundedRect(2, 8, 64, 26, 10);
+        tableGfx.generateTexture('table', 68, 48);
         tableGfx.destroy();
 
-        // Chair
+        // Chair (cartoony, cushioned)
         const chairGfx = this.add.graphics();
-        chairGfx.fillStyle(COLORS.CHAIR, 1);
-        chairGfx.fillRoundedRect(2, 2, 20, 20, 4);
-        chairGfx.lineStyle(1, 0x4a2a10, 1);
-        chairGfx.strokeRoundedRect(2, 2, 20, 20, 4);
-        chairGfx.generateTexture('chair', 24, 24);
+        // Chair legs
+        chairGfx.fillStyle(0x5a3520, 1);
+        chairGfx.fillRect(4, 18, 3, 8);
+        chairGfx.fillRect(19, 18, 3, 8);
+        // Chair seat (cushion)
+        chairGfx.fillStyle(0xcc4444, 1);
+        chairGfx.fillRoundedRect(2, 6, 22, 16, 6);
+        // Cushion highlight
+        chairGfx.fillStyle(0xffffff, 0.2);
+        chairGfx.fillRoundedRect(5, 8, 16, 6, 4);
+        // Outline
+        chairGfx.lineStyle(2, 0x000000, 0.2);
+        chairGfx.strokeRoundedRect(2, 6, 22, 16, 6);
+        chairGfx.generateTexture('chair', 26, 28);
         chairGfx.destroy();
 
         // Food plate
