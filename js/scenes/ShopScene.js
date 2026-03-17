@@ -11,6 +11,7 @@ class ShopScene extends Phaser.Scene {
         this.wallpaper = data.wallpaper || WALLPAPERS[0].name;
         this.ownedWallpapers = data.ownedWallpapers || [];
         this.gameTrack = data.gameTrack || 'rush';
+        this.character = data.character || 'boy';
         this.hiredWaiters = data.hiredWaiters || 0;
         this.hiredSecurity = data.hiredSecurity || 0;
         this.hasPatio = data.hasPatio || false;
@@ -86,6 +87,7 @@ class ShopScene extends Phaser.Scene {
                 wallpaper: this.wallpaper,
                 ownedWallpapers: [...this.ownedWallpapers],
                 gameTrack: this.gameTrack,
+                character: this.character,
                 hiredWaiters: this.hiredWaiters,
                 hiredSecurity: this.hiredSecurity,
                 hasPatio: this.hasPatio,
@@ -408,6 +410,7 @@ class ShopScene extends Phaser.Scene {
             wallpaper: this.wallpaper,
             ownedWallpapers: [...this.ownedWallpapers],
             gameTrack: this.gameTrack,
+                character: this.character,
             hiredWaiters: this.hiredWaiters,
                 hiredSecurity: this.hiredSecurity,
             hasPatio: this.hasPatio,

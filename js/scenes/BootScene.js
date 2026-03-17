@@ -268,9 +268,9 @@ class BootScene extends Phaser.Scene {
     }
 
     createTextures() {
-        // Player (waiter) - blue theme, neat hair, big smile
-        const playerGfx = this.add.graphics();
-        this.drawPerson(playerGfx, {
+        // Player BOY (waiter) - blue theme, neat hair
+        const boyGfx = this.add.graphics();
+        this.drawPerson(boyGfx, {
             skinColor: 0xffcc99,
             hairColor: 0x553311,
             hairStyle: 'neat',
@@ -282,8 +282,28 @@ class BootScene extends Phaser.Scene {
             apronColor: 0xffffff,
             smile: true,
         });
-        playerGfx.generateTexture('player', 48, 64);
-        playerGfx.destroy();
+        boyGfx.generateTexture('player_boy', 48, 64);
+        boyGfx.destroy();
+
+        // Player GIRL (waitress) - pink theme, ponytail hair
+        const girlGfx = this.add.graphics();
+        this.drawPerson(girlGfx, {
+            skinColor: 0xffcc99,
+            hairColor: 0x884422,
+            hairStyle: 'ponytail',
+            shirtColor: 0xdd5599,
+            pantsColor: 0xaa3377,
+            shoeColor: 0x332222,
+            eyeColor: 0x44aa88,
+            apron: true,
+            apronColor: 0xfff0f5,
+            smile: true,
+        });
+        girlGfx.generateTexture('player_girl', 48, 64);
+        girlGfx.destroy();
+
+        // Default 'player' texture (will be overridden by selection)
+        this.textures.addImage('player', this.textures.get('player_boy').getSourceImage());
 
         // Customers — lots of variety!
         const skinTones = [0xffcc99, 0xffddbb, 0xee9966, 0xddaa77, 0xbb8855, 0x99674a, 0x774433, 0xc49a6c];

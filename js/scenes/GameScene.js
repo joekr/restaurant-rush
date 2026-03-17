@@ -12,6 +12,7 @@ class GameScene extends Phaser.Scene {
         this.ownedWallpapers = data.ownedWallpapers || [];
         this.gameTrack = data.gameTrack || 'rush';
         this.hiredWaiters = data.hiredWaiters || 0;
+        this.character = data.character || 'boy';
         this.hiredSecurity = data.hiredSecurity || 0;
         this.hasPatio = data.hasPatio || false;
         this.patioTables = data.patioTables || 0;
@@ -697,7 +698,7 @@ class GameScene extends Phaser.Scene {
     }
 
     createPlayer() {
-        this.player = this.add.image(GAME_WIDTH / 2, 350, 'player');
+        this.player = this.add.image(GAME_WIDTH / 2, 350, `player_${this.character}`);
         this.player.setDepth(10);
 
         // Carrying indicator (shows what food the waiter holds)
@@ -1776,6 +1777,7 @@ class GameScene extends Phaser.Scene {
                 wallpaper: this.wallpaper,
                 ownedWallpapers: this.ownedWallpapers,
                 gameTrack: this.gameTrack,
+                character: this.character,
                 hiredWaiters: this.hiredWaiters,
                 hiredSecurity: this.hiredSecurity,
                 hasPatio: this.hasPatio,

@@ -8,6 +8,7 @@ class MenuScene extends Phaser.Scene {
         const cy = GAME_HEIGHT / 2;
 
         this.selectedGameTrack = 'rush';
+        this.selectedCharacter = 'boy';
 
         // Stop any music from previous game
         musicManager.stop();
@@ -88,17 +89,67 @@ class MenuScene extends Phaser.Scene {
             this.drawCuteButton(playBtnGfx, cx - 110, 150, 220, 50, 0x81c784, 0.8);
         });
         playBtn.on('pointerdown', () => {
+            // Set the player texture based on selection
+            this.textures.remove('player');
+            this.textures.addImage('player', this.textures.get(`player_${this.selectedCharacter}`).getSourceImage());
+
             this.scene.start('CutsceneScene', {
                 money: STARTING_MONEY,
                 day: 1,
                 ownedTables: STARTING_TABLES.length,
                 unlockedFood: [],
                 gameTrack: this.selectedGameTrack,
+                character: this.selectedCharacter,
             });
         });
 
+        // --- Character Selection ---
+        const charY = 215;
+        this.add.text(cx, charY, 'Choose Character:', {
+            fontSize: '16px',
+            fontFamily: "'Comic Sans MS', sans-serif",
+            color: '#9575cd',
+            fontStyle: 'bold',
+        }).setOrigin(0.5);
+
+        // Boy option
+        const boyX = cx - 70;
+        const boyPreview = this.add.image(boyX, charY + 40, 'player_boy').setScale(1.2);
+        this.boyBg = this.add.rectangle(boyX, charY + 40, 60, 70, 0xbbddff, 0.5)
+            .setStrokeStyle(2.5, 0x4488cc)
+            .setInteractive({ useHandCursor: true });
+        this.boyBg.setDepth(0); boyPreview.setDepth(1);
+        this.boyLabel = this.add.text(boyX, charY + 80, 'Boy', {
+            fontSize: '13px',
+            fontFamily: "'Comic Sans MS', sans-serif",
+            color: '#4488cc',
+            fontStyle: 'bold',
+        }).setOrigin(0.5).setDepth(1);
+
+        // Girl option
+        const girlX = cx + 70;
+        const girlPreview = this.add.image(girlX, charY + 40, 'player_girl').setScale(1.2);
+        this.girlBg = this.add.rectangle(girlX, charY + 40, 60, 70, 0xf3e5f5, 0.3)
+            .setStrokeStyle(1.5, 0xba68c8)
+            .setInteractive({ useHandCursor: true });
+        this.girlBg.setDepth(0); girlPreview.setDepth(1);
+        this.girlLabel = this.add.text(girlX, charY + 80, 'Girl', {
+            fontSize: '13px',
+            fontFamily: "'Comic Sans MS', sans-serif",
+            color: '#ba68c8',
+        }).setOrigin(0.5).setDepth(1);
+
+        this.boyBg.on('pointerdown', () => {
+            this.selectedCharacter = 'boy';
+            this.refreshCharacterButtons();
+        });
+        this.girlBg.on('pointerdown', () => {
+            this.selectedCharacter = 'girl';
+            this.refreshCharacterButtons();
+        });
+
         // --- Game Music Selection ---
-        const musicY = 230;
+        const musicY = 320;
 
         this.add.text(cx, musicY, 'Choose Game Music:', {
             fontSize: '16px',
@@ -153,22 +204,12 @@ class MenuScene extends Phaser.Scene {
             color: '#ba68c8',
         }).setOrigin(0.5);
 
-        // Instructions
-        const instrY = 440;
-        const instructions = [
-            'Arrow keys or WASD to move',
-            'Click on tables and counter to interact',
-            'Take orders -> Kitchen -> Serve food',
-            'Earn money and expand your restaurant!',
-        ];
-
-        instructions.forEach((text, i) => {
-            this.add.text(cx, instrY + i * 28, text, {
-                fontSize: '14px',
-                fontFamily: "'Comic Sans MS', 'Chalkboard SE', sans-serif",
-                color: '#9575cd',
-            }).setOrigin(0.5);
-        });
+        // Instructions (compact)
+        this.add.text(cx, 530, 'WASD/Arrows to move  •  Click tables & counter  •  Take orders → Serve food!', {
+            fontSize: '12px',
+            fontFamily: "'Comic Sans MS', 'Chalkboard SE', sans-serif",
+            color: '#9575cd',
+        }).setOrigin(0.5);
 
         // Mute button
         const muteText = this.add.text(GAME_WIDTH - 20, GAME_HEIGHT - 20, '🔊', {
@@ -189,6 +230,19 @@ class MenuScene extends Phaser.Scene {
             btn.label.setText(`${MUSIC_TRACKS[btn.key].name}${isActive ? ' *' : ''}`);
             btn.label.setColor(isActive ? '#4a148c' : '#7e57c2');
         }
+    }
+
+    refreshCharacterButtons() {
+        const isBoy = this.selectedCharacter === 'boy';
+        this.boyBg.setFillStyle(0xbbddff, isBoy ? 0.5 : 0.15);
+        this.boyBg.setStrokeStyle(isBoy ? 2.5 : 1, isBoy ? 0x4488cc : 0xaaaacc);
+        this.boyLabel.setColor(isBoy ? '#4488cc' : '#aaaacc');
+        this.boyLabel.setFontStyle(isBoy ? 'bold' : 'normal');
+
+        this.girlBg.setFillStyle(0xf8bbd0, !isBoy ? 0.5 : 0.15);
+        this.girlBg.setStrokeStyle(!isBoy ? 2.5 : 1, !isBoy ? 0xdd5599 : 0xccaacc);
+        this.girlLabel.setColor(!isBoy ? '#dd5599' : '#ccaacc');
+        this.girlLabel.setFontStyle(!isBoy ? 'bold' : 'normal');
     }
 
     // Helper: draw a cute rounded button
