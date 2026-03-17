@@ -671,6 +671,56 @@ class BootScene extends Phaser.Scene {
                 gfx.fillEllipse(cx, headY + 8, 3, 4);
                 break;
             }
+            case 'monkey': {
+                // Round brown head
+                gfx.fillStyle(bodyColor, 1);
+                gfx.fillCircle(cx, headY, headR);
+                gfx.lineStyle(ow, outline, 0.6);
+                gfx.strokeCircle(cx, headY, headR);
+                // Lighter face area
+                gfx.fillStyle(bellyColor, 0.8);
+                gfx.fillEllipse(cx, headY + 2, headR * 1.4, headR * 1.2);
+                // Round ears on sides
+                gfx.fillStyle(bodyColor, 1);
+                gfx.fillCircle(cx - headR - 2, headY - 2, 5);
+                gfx.fillCircle(cx + headR + 2, headY - 2, 5);
+                gfx.lineStyle(ow * 0.7, outline, 0.5);
+                gfx.strokeCircle(cx - headR - 2, headY - 2, 5);
+                gfx.strokeCircle(cx + headR + 2, headY - 2, 5);
+                // Inner ear
+                gfx.fillStyle(bellyColor, 0.6);
+                gfx.fillCircle(cx - headR - 2, headY - 2, 3);
+                gfx.fillCircle(cx + headR + 2, headY - 2, 3);
+                // Eyes
+                this._drawEyes(gfx, cx, eyeY, 5, eyeColor, outline, ow);
+                // Round snout/muzzle
+                gfx.fillStyle(bellyColor, 0.5);
+                gfx.fillEllipse(cx, headY + 5, 8, 5);
+                // Nostrils
+                gfx.fillStyle(outline, 0.4);
+                gfx.fillCircle(cx - 2, headY + 5, 1);
+                gfx.fillCircle(cx + 2, headY + 5, 1);
+                // Mouth
+                if (smile) this._drawSmile(gfx, cx, mouthY + 1, outline);
+                else this._drawNeutralMouth(gfx, cx, mouthY + 1, outline);
+                // Top hat if opts.topHat
+                if (opts.topHat) {
+                    const hatY = headY - headR - 2;
+                    // Hat brim
+                    gfx.fillStyle(0x111111, 1);
+                    gfx.fillEllipse(cx, hatY + 2, 22, 5);
+                    // Hat body
+                    gfx.fillRoundedRect(cx - 7, hatY - 14, 14, 16, 2);
+                    // Hat band
+                    gfx.fillStyle(0xcc9900, 1);
+                    gfx.fillRect(cx - 7, hatY - 2, 14, 3);
+                    // Outline
+                    gfx.lineStyle(1.5, outline, 0.5);
+                    gfx.strokeEllipse(cx, hatY + 2, 22, 5);
+                    gfx.strokeRoundedRect(cx - 7, hatY - 14, 14, 16, 2);
+                }
+                break;
+            }
             case 'seal': {
                 // Round head — slightly wider
                 gfx.fillStyle(bodyColor, 1);
@@ -1023,5 +1073,25 @@ class BootScene extends Phaser.Scene {
         robGfx.fillCircle(rcx + 4.5, rhy - 0.5, 0.8);
         robGfx.generateTexture('robber', 48, 64);
         robGfx.destroy();
+
+        // VIP Monkey — brown monkey with top hat
+        const vipGfx = this.add.graphics();
+        this.drawAnimal(vipGfx, {
+            animalType: 'monkey',
+            bodyColor: 0x8b5e3c,
+            bellyColor: 0xdec4a0,
+            eyeColor: 0x332211,
+            apron: false,
+            smile: true,
+            topHat: true,
+        });
+        // Gold sparkles around VIP
+        vipGfx.fillStyle(0xffd700, 0.7);
+        vipGfx.fillCircle(8, 20, 2);
+        vipGfx.fillCircle(40, 18, 1.5);
+        vipGfx.fillCircle(6, 45, 1.5);
+        vipGfx.fillCircle(42, 42, 2);
+        vipGfx.generateTexture('vip_monkey', 48, 64);
+        vipGfx.destroy();
     }
 }

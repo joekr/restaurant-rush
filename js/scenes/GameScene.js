@@ -28,6 +28,8 @@ class GameScene extends Phaser.Scene {
         this.pendingOrders = []; // orders submitted to kitchen
         this.readyOrders = []; // cooked food ready for pickup
         this.dayEnding = false;
+        this.vipActive = false;
+        this.vipDropTimer = 0;
         this.robber = null;
         this.robberActive = false;
         this.robberHits = 0;
@@ -1202,6 +1204,7 @@ class GameScene extends Phaser.Scene {
             this.updateCustomers(delta);
             this.updateKitchen(delta);
             this.updateRobber(delta);
+            this.updateVIP(delta);
         }
         this.updateDayTimer(delta);
         this.updateUI();
@@ -1271,6 +1274,33 @@ class GameScene extends Phaser.Scene {
         const emptyTables = this.tables.filter(t => !t.customer);
         if (emptyTables.length === 0) return;
 
+        // Check for VIP monkey spawn (patio only, not already active)
+        const seatedCount = this.tables.filter(t => t.customer).length;
+        if (this.hasPatio && !this.vipActive && seatedCount >= 2 && Math.random() < VIP_SPAWN_CHANCE * 50) {
+            // Try to seat VIP at a patio table
+            const patioEmpty = emptyTables.filter(t => t.x > PATIO_X);
+            if (patioEmpty.length > 0) {
+                const table = Phaser.Utils.Array.GetRandom(patioEmpty);
+                const customer = this.add.image(this.doorX, this.doorY, 'vip_monkey');
+                customer.setDepth(5);
+                customer.isVIP = true;
+                this.vipActive = true;
+                this.showStatusMessage('🎩 VIP Monkey arriving! 💰');
+                this.tweens.add({
+                    targets: customer,
+                    x: table.x,
+                    y: table.y - 30,
+                    duration: 1200,
+                    ease: 'Sine.easeInOut',
+                    onComplete: () => {
+                        this.seatCustomer(customer, table);
+                        table.isVIP = true;
+                    },
+                });
+                return;
+            }
+        }
+
         const table = Phaser.Utils.Array.GetRandom(emptyTables);
 
         // Create customer at door and walk to table
@@ -1300,8 +1330,10 @@ class GameScene extends Phaser.Scene {
         table.order = order;
         table.orderTaken = false;
         table.hasFood = false;
-        table.patience = ORDER_PATIENCE;
-        table.maxPatience = ORDER_PATIENCE;
+        table.isVIP = customer.isVIP || false;
+        const patienceMult = table.isVIP ? VIP_PATIENCE_BONUS : 1;
+        table.patience = ORDER_PATIENCE * patienceMult;
+        table.maxPatience = ORDER_PATIENCE * patienceMult;
 
         // Show order bubble
         const bubble = this.add.container(table.x + 35, table.y - 55);
@@ -1370,7 +1402,8 @@ class GameScene extends Phaser.Scene {
 
         if (served) {
             // Calculate tip + speed bonus
-            const basePrice = table.order.price;
+            const vipMult = table.isVIP ? VIP_TIP_MULTIPLIER : 1;
+            const basePrice = table.order.price * vipMult;
             const deliveryRatio = table.patience / table.maxPatience;
             const speedBonus = (table.orderTakenInGreen && deliveryRatio > 0.5)
                 ? Math.round(basePrice * 0.5)
@@ -1381,7 +1414,10 @@ class GameScene extends Phaser.Scene {
             this.dayEarnings += tip;
             this.customersServed++;
 
-            if (speedBonus > 0) {
+            if (table.isVIP) {
+                this.showFloatingText(table.x, table.y - 40, `+$${tip} VIP!`, '#ffd700');
+                this.showStatusMessage(`🎩 VIP served! +$${tip} 💰🎉`);
+            } else if (speedBonus > 0) {
                 this.showFloatingText(table.x - 20, table.y - 40, `+$${basePrice}`, '#44dd44');
                 this.showFloatingText(table.x + 25, table.y - 55, `+$${speedBonus} BONUS!`, '#ffdd00');
                 this.showStatusMessage(`Speed bonus! +$${tip} ⚡🎉`);
@@ -1416,10 +1452,16 @@ class GameScene extends Phaser.Scene {
             },
         });
 
+        // Reset VIP status
+        if (table.isVIP) {
+            this.vipActive = false;
+        }
+
         table.customer = null;
         table.order = null;
         table.orderTaken = false;
         table.hasFood = false;
+        table.isVIP = false;
         table.claimedBy = null;
     }
 
@@ -1484,8 +1526,9 @@ class GameScene extends Phaser.Scene {
         table.orderTaken = true;
 
         // Reset patience to delivery timer
-        table.patience = DELIVER_PATIENCE;
-        table.maxPatience = DELIVER_PATIENCE;
+        const deliverMult = table.isVIP ? VIP_PATIENCE_BONUS : 1;
+        table.patience = DELIVER_PATIENCE * deliverMult;
+        table.maxPatience = DELIVER_PATIENCE * deliverMult;
 
         // Stop any angry shaking since they just got attended to
         if (table.shaking) {
@@ -1615,6 +1658,29 @@ class GameScene extends Phaser.Scene {
             }).setOrigin(0.5).setDepth(15);
             this.readyFoodDisplays.push(food);
         });
+    }
+
+    // --- VIP Monkey System ---
+
+    updateVIP(delta) {
+        // Find any VIP table and drop money
+        const vipTable = this.tables.find(t => t.isVIP && t.customer);
+        if (!vipTable) return;
+
+        this.vipDropTimer += delta;
+        if (this.vipDropTimer >= VIP_DROP_INTERVAL) {
+            this.vipDropTimer -= VIP_DROP_INTERVAL;
+            this.money += VIP_DROP_AMOUNT;
+            this.dayEarnings += VIP_DROP_AMOUNT;
+
+            // Gold coin drop animation
+            this.showFloatingText(
+                vipTable.x + Phaser.Math.Between(-15, 15),
+                vipTable.y - 20,
+                `+$${VIP_DROP_AMOUNT} 💰`,
+                '#ffd700'
+            );
+        }
     }
 
     // --- Robber System ---

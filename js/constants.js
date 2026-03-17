@@ -202,6 +202,13 @@ const MAX_SECURITY = 2;
 const SECURITY_COSTS = [60, 100];
 const SECURITY_CHASE_DELAY = 2000; // ms before guard reaches robber (per guard, stacks)
 
+// VIP Monkey settings
+const VIP_SPAWN_CHANCE = 0.004; // per frame when patio + 2+ customers
+const VIP_TIP_MULTIPLIER = 3; // pays 3x normal price
+const VIP_DROP_INTERVAL = 3000; // drops money every 3 seconds
+const VIP_DROP_AMOUNT = 3; // dollars dropped each time
+const VIP_PATIENCE_BONUS = 1.5; // 50% more patient than normal
+
 // Robber settings
 const ROBBER_STEAL_AMOUNT = 5; // money stolen per second while active
 const ROBBER_SPAWN_CHANCE = 0.008; // chance per frame to spawn (when 2+ customers)
