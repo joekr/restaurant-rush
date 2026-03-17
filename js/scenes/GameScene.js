@@ -16,6 +16,7 @@ class GameScene extends Phaser.Scene {
         this.hiredSecurity = data.hiredSecurity || 0;
         this.ownedDecorations = data.ownedDecorations || [];
         this.ownedFurniture = data.ownedFurniture || [];
+        this.houseFurniture = data.houseFurniture || {};
         this.hasPatio = data.hasPatio || false;
         this.patioTables = data.patioTables || 0;
         this.dayTimer = 0;
@@ -1118,6 +1119,22 @@ class GameScene extends Phaser.Scene {
         this.timerText.setOrigin(1, 0);
         this.timerText.x = GAME_WIDTH - 125;
 
+        // Home button (bottom left)
+        const homeBtn = this.add.rectangle(55, GAME_HEIGHT - 25, 90, 30, 0x8d6e63, 0.9)
+            .setInteractive({ useHandCursor: true })
+            .setStrokeStyle(2, 0x5d4037)
+            .setDepth(21);
+        this.add.text(55, GAME_HEIGHT - 25, '🏠 Home', {
+            fontSize: '13px',
+            fontFamily: "'Comic Sans MS', sans-serif",
+            color: '#ffffff',
+            fontStyle: 'bold',
+        }).setOrigin(0.5).setDepth(22);
+
+        homeBtn.on('pointerover', () => homeBtn.setFillStyle(0xa1887f));
+        homeBtn.on('pointerout', () => homeBtn.setFillStyle(0x8d6e63, 0.9));
+        homeBtn.on('pointerdown', () => this.goToHouse());
+
         // Carrying display
         this.carryingLabel = this.add.text(GAME_WIDTH / 2, GAME_HEIGHT - 25, '', {
             fontSize: '16px',
@@ -1834,6 +1851,26 @@ class GameScene extends Phaser.Scene {
         });
     }
 
+    goToHouse() {
+        this.scene.start('HouseScene', {
+            money: this.money,
+            day: this.day,
+            ownedTables: this.ownedTables,
+            unlockedFood: [...this.unlockedFood],
+            wallpaper: this.wallpaper,
+            ownedWallpapers: this.ownedWallpapers,
+            gameTrack: this.gameTrack,
+            character: this.character,
+            hiredWaiters: this.hiredWaiters,
+            hiredSecurity: this.hiredSecurity,
+            ownedDecorations: [...this.ownedDecorations],
+            ownedFurniture: [...this.ownedFurniture],
+            houseFurniture: { ...this.houseFurniture },
+            hasPatio: this.hasPatio,
+            patioTables: this.patioTables,
+        });
+    }
+
     goToFurniture() {
         this.scene.start('FurnitureScene', {
             money: this.money,
@@ -1893,6 +1930,7 @@ class GameScene extends Phaser.Scene {
                 hiredSecurity: this.hiredSecurity,
                 ownedDecorations: [...this.ownedDecorations],
                 ownedFurniture: [...this.ownedFurniture],
+                houseFurniture: { ...this.houseFurniture },
                 hasPatio: this.hasPatio,
                 patioTables: this.patioTables,
                 dayEarnings: this.dayEarnings,
