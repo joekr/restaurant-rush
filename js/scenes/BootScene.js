@@ -174,21 +174,33 @@ class BootScene extends Phaser.Scene {
         playerGfx.generateTexture('player', 48, 64);
         playerGfx.destroy();
 
-        // Customer - purple shirt, curly hair
-        const custGfx = this.add.graphics();
-        this.drawPerson(custGfx, {
-            skinColor: 0xee9966,
-            hairColor: 0x442200,
-            hairStyle: 'curly',
-            shirtColor: 0x6644aa,
-            pantsColor: 0x444488,
-            shoeColor: 0x443322,
-            eyeColor: 0x443322,
-            apron: false,
-            smile: false,
-        });
-        custGfx.generateTexture('customer', 48, 64);
-        custGfx.destroy();
+        // Customers — lots of variety!
+        const skinTones = [0xffcc99, 0xffddbb, 0xee9966, 0xddaa77, 0xbb8855, 0x99674a, 0x774433, 0xc49a6c];
+        const hairColors = [0x553311, 0x222222, 0x442200, 0x884422, 0xcc8833, 0xffcc44, 0xaa3322, 0x664488, 0x111111, 0xdddddd];
+        const hairStyles = ['curly', 'spiky', 'ponytail', 'bun', 'mohawk', 'long', 'buzz', 'neat'];
+        const shirtColors = [0x6644aa, 0xcc3333, 0x3388cc, 0x33aa55, 0xff8833, 0xcc44aa, 0x4488aa, 0xaaaa33, 0xdd6688, 0x5566cc];
+        const pantsColors = [0x444488, 0x336633, 0x664433, 0x333355, 0x885533, 0x553355, 0x445566, 0x3a3a5c];
+        const eyeColors = [0x443322, 0x2244aa, 0x224422, 0x553311, 0x222222, 0x663366];
+
+        const NUM_CUSTOMER_TYPES = 12;
+        for (let i = 0; i < NUM_CUSTOMER_TYPES; i++) {
+            const custGfx = this.add.graphics();
+            this.drawPerson(custGfx, {
+                skinColor: skinTones[i % skinTones.length],
+                hairColor: hairColors[i % hairColors.length],
+                hairStyle: hairStyles[i % hairStyles.length],
+                shirtColor: shirtColors[i % shirtColors.length],
+                pantsColor: pantsColors[i % pantsColors.length],
+                shoeColor: [0x222222, 0x443322, 0x333333, 0x553322][i % 4],
+                eyeColor: eyeColors[i % eyeColors.length],
+                apron: false,
+                smile: i % 3 === 0, // some smile, some neutral
+            });
+            custGfx.generateTexture(`customer${i}`, 48, 64);
+            custGfx.destroy();
+        }
+        // Keep a default 'customer' texture too (first variant)
+        this.textures.addImage('customer', this.textures.get('customer0').getSourceImage());
 
         // Table (cartoony with tablecloth and shadow)
         const tableGfx = this.add.graphics();

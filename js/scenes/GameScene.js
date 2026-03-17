@@ -796,7 +796,8 @@ class GameScene extends Phaser.Scene {
         const table = Phaser.Utils.Array.GetRandom(emptyTables);
 
         // Create customer at door and walk to table
-        const customer = this.add.image(this.doorX, this.doorY, 'customer');
+        const custType = Phaser.Math.Between(0, 11);
+        const customer = this.add.image(this.doorX, this.doorY, `customer${custType}`);
         customer.setDepth(5);
 
         // Walk to table smoothly
