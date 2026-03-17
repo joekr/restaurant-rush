@@ -14,6 +14,7 @@ class GameScene extends Phaser.Scene {
         this.hiredWaiters = data.hiredWaiters || 0;
         this.character = data.character || 'boy';
         this.hiredSecurity = data.hiredSecurity || 0;
+        this.ownedDecorations = data.ownedDecorations || [];
         this.hasPatio = data.hasPatio || false;
         this.patioTables = data.patioTables || 0;
         this.dayTimer = 0;
@@ -40,6 +41,7 @@ class GameScene extends Phaser.Scene {
         musicManager.playTrack(this.gameTrack);
 
         this.drawRestaurant();
+        this.drawDecorations();
         this.createTables();
         this.createKitchen();
         this.createPlayer();
@@ -612,6 +614,34 @@ class GameScene extends Phaser.Scene {
             color: '#7e57c2',
             fontStyle: 'bold',
         }).setOrigin(0.5);
+    }
+
+    drawDecorations() {
+        // Place owned decorations in the restaurant
+        const placed = { wall: 0, floor: 0, ceiling: 0 };
+
+        for (const decoName of this.ownedDecorations) {
+            const deco = DECORATION_ITEMS.find(d => d.name === decoName);
+            if (!deco) continue;
+
+            const positions = DECO_POSITIONS[deco.spot];
+            const idx = placed[deco.spot];
+            if (!positions || idx >= positions.length) continue;
+
+            const pos = positions[idx];
+            placed[deco.spot]++;
+
+            this.add.text(pos.x, pos.y, deco.emoji, {
+                fontSize: deco.spot === 'ceiling' ? '28px' : '22px',
+            }).setOrigin(0.5).setDepth(deco.spot === 'ceiling' ? 8 : 2);
+
+            // Label under decoration
+            this.add.text(pos.x, pos.y + (deco.spot === 'ceiling' ? 18 : 14), deco.name, {
+                fontSize: '7px',
+                fontFamily: "'Comic Sans MS', sans-serif",
+                color: '#888888',
+            }).setOrigin(0.5).setDepth(2);
+        }
     }
 
     createTables() {
@@ -1770,6 +1800,7 @@ class GameScene extends Phaser.Scene {
             character: this.character,
             hiredWaiters: this.hiredWaiters,
             hiredSecurity: this.hiredSecurity,
+            ownedDecorations: [...this.ownedDecorations],
             hasPatio: this.hasPatio,
             patioTables: this.patioTables,
         });
@@ -1794,6 +1825,7 @@ class GameScene extends Phaser.Scene {
                 character: this.character,
                 hiredWaiters: this.hiredWaiters,
                 hiredSecurity: this.hiredSecurity,
+                ownedDecorations: [...this.ownedDecorations],
                 hasPatio: this.hasPatio,
                 patioTables: this.patioTables,
                 dayEarnings: this.dayEarnings,

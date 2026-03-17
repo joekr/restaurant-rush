@@ -78,6 +78,44 @@ const GROCERY_ITEMS = [
     { name: 'Waffle', emoji: '🧇', cookTime: 3000, price: 11, cost: 26, category: 'Breakfast' },
 ];
 
+// Decorations for the restaurant
+const DECORATION_ITEMS = [
+    // Wall art
+    { name: 'Pizza Poster', emoji: '🖼️', desc: 'A framed pizza painting', cost: 15, category: 'Wall Art', spot: 'wall' },
+    { name: 'Neon Sign', emoji: '💡', desc: 'Glowing "OPEN" neon sign', cost: 25, category: 'Wall Art', spot: 'wall' },
+    { name: 'Clock', emoji: '🕐', desc: 'A fancy wall clock', cost: 20, category: 'Wall Art', spot: 'wall' },
+    { name: 'Menu Board', emoji: '📋', desc: 'Chalkboard menu display', cost: 18, category: 'Wall Art', spot: 'wall' },
+    // Plants
+    { name: 'Potted Plant', emoji: '🪴', desc: 'A leafy green plant', cost: 10, category: 'Plants', spot: 'floor' },
+    { name: 'Cactus', emoji: '🌵', desc: 'A cute little cactus', cost: 8, category: 'Plants', spot: 'floor' },
+    { name: 'Flowers', emoji: '💐', desc: 'Fresh flower bouquet', cost: 12, category: 'Plants', spot: 'floor' },
+    { name: 'Bonsai Tree', emoji: '🌳', desc: 'A tiny bonsai tree', cost: 22, category: 'Plants', spot: 'floor' },
+    // Fun stuff
+    { name: 'Fish Tank', emoji: '🐠', desc: 'Aquarium with colorful fish', cost: 35, category: 'Fun', spot: 'floor' },
+    { name: 'Jukebox', emoji: '🎵', desc: 'Classic jukebox', cost: 40, category: 'Fun', spot: 'floor' },
+    { name: 'Arcade Machine', emoji: '🕹️', desc: 'Retro arcade cabinet', cost: 45, category: 'Fun', spot: 'floor' },
+    { name: 'Teddy Bear', emoji: '🧸', desc: 'A big cuddly bear', cost: 15, category: 'Fun', spot: 'floor' },
+    // Fancy
+    { name: 'Chandelier', emoji: '✨', desc: 'Sparkling ceiling light', cost: 50, category: 'Fancy', spot: 'ceiling' },
+    { name: 'Red Carpet', emoji: '🟥', desc: 'VIP entrance carpet', cost: 30, category: 'Fancy', spot: 'floor' },
+    { name: 'Fountain', emoji: '⛲', desc: 'Small indoor fountain', cost: 55, category: 'Fancy', spot: 'floor' },
+    { name: 'Gold Trophy', emoji: '🏆', desc: 'Best Restaurant award', cost: 60, category: 'Fancy', spot: 'wall' },
+];
+
+// Decoration placement positions in the restaurant
+const DECO_POSITIONS = {
+    wall: [
+        { x: 160, y: 55 }, { x: 340, y: 55 }, { x: 500, y: 55 },
+    ],
+    floor: [
+        { x: 60, y: 260 }, { x: 60, y: 400 }, { x: 60, y: 500 },
+        { x: 580, y: 260 }, { x: 580, y: 400 }, { x: 580, y: 500 },
+    ],
+    ceiling: [
+        { x: 300, y: 230 }, { x: 450, y: 350 },
+    ],
+};
+
 // Additional indoor table positions for purchase
 const EXTRA_TABLE_POSITIONS = [
     { x: 200, y: 470 },

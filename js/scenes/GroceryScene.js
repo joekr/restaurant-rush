@@ -197,6 +197,112 @@ class GroceryScene extends Phaser.Scene {
             yPos += rows * rowH + 15;
         }
 
+        // === DECORATIONS SECTION ===
+        yPos += 20;
+        this.add.text(cx, yPos, '🎨 DECORATIONS', {
+            fontSize: '20px',
+            fontFamily: "'Comic Sans MS', sans-serif",
+            color: '#ff8c00',
+            fontStyle: 'bold',
+            stroke: '#ffffff',
+            strokeThickness: 2,
+        }).setOrigin(0.5);
+        yPos += 30;
+
+        // Group decorations by category
+        const decoCategories = {};
+        for (const item of DECORATION_ITEMS) {
+            if (!decoCategories[item.category]) decoCategories[item.category] = [];
+            decoCategories[item.category].push(item);
+        }
+
+        for (const [catName, items] of Object.entries(decoCategories)) {
+            this.add.text(padX - colW / 2 + 10, yPos, catName, {
+                fontSize: '16px',
+                fontFamily: "'Comic Sans MS', sans-serif",
+                color: '#ff8c00',
+                fontStyle: 'bold',
+            });
+            yPos += 28;
+
+            items.forEach((item, i) => {
+                const col = i % cols;
+                const row = Math.floor(i / cols);
+                const x = padX + col * colW;
+                const y = yPos + row * rowH;
+
+                const owned = this.ownedDecorations.includes(item.name);
+                const inCart = this.cart.some(c => c.name === item.name);
+
+                let cardColor, cardAlpha, borderColor;
+                if (owned) {
+                    cardColor = 0xc8e6c9; cardAlpha = 0.8; borderColor = 0x66bb6a;
+                } else if (inCart) {
+                    cardColor = 0xfff9c4; cardAlpha = 0.8; borderColor = 0xfdd835;
+                } else {
+                    cardColor = 0xfff3e0; cardAlpha = 0.9; borderColor = 0xffb74d;
+                }
+
+                this.add.rectangle(x, y, colW - 8, rowH - 8, cardColor, cardAlpha)
+                    .setStrokeStyle(2, borderColor);
+
+                this.add.text(x, y - 20, item.emoji, { fontSize: '26px' }).setOrigin(0.5);
+
+                this.add.text(x, y + 6, item.name, {
+                    fontSize: '10px',
+                    fontFamily: "'Comic Sans MS', sans-serif",
+                    color: '#5d4037',
+                    fontStyle: 'bold',
+                }).setOrigin(0.5);
+
+                this.add.text(x, y + 20, item.desc, {
+                    fontSize: '7px',
+                    fontFamily: "'Comic Sans MS', sans-serif",
+                    color: '#888888',
+                }).setOrigin(0.5);
+
+                if (owned) {
+                    this.add.text(x, y + 32, '✓ Placed', {
+                        fontSize: '10px',
+                        fontFamily: "'Comic Sans MS', sans-serif",
+                        color: '#388e3c',
+                        fontStyle: 'bold',
+                    }).setOrigin(0.5);
+                } else if (inCart) {
+                    this.add.text(x, y + 32, 'In Cart ✓', {
+                        fontSize: '10px',
+                        fontFamily: "'Comic Sans MS', sans-serif",
+                        color: '#f9a825',
+                        fontStyle: 'bold',
+                    }).setOrigin(0.5);
+                } else {
+                    const canAfford = this.money - this.getCartTotal() >= item.cost;
+                    const buyBtn = this.add.rectangle(x, y + 32, 60, 18, canAfford ? 0xff8c00 : 0xcccccc)
+                        .setInteractive({ useHandCursor: canAfford })
+                        .setStrokeStyle(1, canAfford ? 0xe65100 : 0xaaaaaa);
+
+                    this.add.text(x, y + 32, `$${item.cost}`, {
+                        fontSize: '10px',
+                        fontFamily: "'Comic Sans MS', sans-serif",
+                        color: canAfford ? '#ffffff' : '#888888',
+                        fontStyle: 'bold',
+                    }).setOrigin(0.5);
+
+                    if (canAfford) {
+                        buyBtn.on('pointerover', () => buyBtn.setFillStyle(0xffa726));
+                        buyBtn.on('pointerout', () => buyBtn.setFillStyle(0xff8c00));
+                        buyBtn.on('pointerdown', () => {
+                            this.cart.push(item);
+                            this.refreshStore();
+                        });
+                    }
+                }
+            });
+
+            const rows = Math.ceil(items.length / cols);
+            yPos += rows * rowH + 15;
+        }
+
         // Scrolling
         const contentHeight = yPos + 40;
         const maxScroll = Math.max(0, contentHeight - GAME_HEIGHT + 80);
@@ -231,6 +337,7 @@ class GroceryScene extends Phaser.Scene {
             ...this.gameState,
             money: this.money,
             unlockedFood: [...this.unlockedFood],
+            ownedDecorations: [...this.ownedDecorations],
             _cart: this.cart.map(c => c.name),
         });
     }
@@ -239,9 +346,12 @@ class GroceryScene extends Phaser.Scene {
         this.gameState = data;
         this.money = data.money || 0;
         this.unlockedFood = data.unlockedFood || [];
+        this.ownedDecorations = data.ownedDecorations || [];
         // Restore cart from restart
         if (data._cart) {
-            this.cart = data._cart.map(name => GROCERY_ITEMS.find(g => g.name === name)).filter(Boolean);
+            this.cart = data._cart.map(name =>
+                GROCERY_ITEMS.find(g => g.name === name) || DECORATION_ITEMS.find(d => d.name === name)
+            ).filter(Boolean);
         } else {
             this.cart = [];
         }
@@ -256,16 +366,25 @@ class GroceryScene extends Phaser.Scene {
         const total = this.getCartTotal();
         if (total > this.money) return;
 
-        // Deduct money and add items to unlocked food
+        // Deduct money and add items
         this.money -= total;
         for (const item of this.cart) {
-            if (!this.unlockedFood.some(f => f.name === item.name)) {
-                this.unlockedFood.push({
-                    name: item.name,
-                    emoji: item.emoji,
-                    cookTime: item.cookTime,
-                    price: item.price,
-                });
+            // Check if it's a food item or decoration
+            if (item.cookTime !== undefined) {
+                // Food item
+                if (!this.unlockedFood.some(f => f.name === item.name)) {
+                    this.unlockedFood.push({
+                        name: item.name,
+                        emoji: item.emoji,
+                        cookTime: item.cookTime,
+                        price: item.price,
+                    });
+                }
+            } else if (item.spot !== undefined) {
+                // Decoration
+                if (!this.ownedDecorations.includes(item.name)) {
+                    this.ownedDecorations.push(item.name);
+                }
             }
         }
         this.cart = [];
@@ -277,6 +396,7 @@ class GroceryScene extends Phaser.Scene {
             ...this.gameState,
             money: this.money,
             unlockedFood: [...this.unlockedFood],
+            ownedDecorations: [...this.ownedDecorations],
         });
     }
 }
