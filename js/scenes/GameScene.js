@@ -987,8 +987,11 @@ class GameScene extends Phaser.Scene {
             this.showFloatingText(table.x, table.y - 50, '😋 Yum!', '#44cc44');
 
             this.time.delayedCall(1500, () => {
+                if (!this.scene.isActive()) return;
                 foodEmoji.destroy();
-                this.customerLeaves(table, true);
+                if (table.customer) {
+                    this.customerLeaves(table, true);
+                }
             });
         }
 
@@ -1253,6 +1256,7 @@ class GameScene extends Phaser.Scene {
 
     customerLeaves(table, served) {
         const customer = table.customer;
+        if (!customer) return;
 
         if (served) {
             // Calculate tip + speed bonus
@@ -1438,8 +1442,11 @@ class GameScene extends Phaser.Scene {
         this.showFloatingText(table.x, table.y - 50, '😋 Yum!', '#44cc44');
 
         this.time.delayedCall(1500, () => {
+            if (!this.scene.isActive()) return;
             foodEmoji.destroy();
-            this.customerLeaves(table, true);
+            if (table.customer) {
+                this.customerLeaves(table, true);
+            }
         });
     }
 
