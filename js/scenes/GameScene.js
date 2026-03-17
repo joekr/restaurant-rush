@@ -22,6 +22,7 @@ class GameScene extends Phaser.Scene {
         this.carrying = null; // food item the waiter is carrying
         this.pendingOrders = []; // orders submitted to kitchen
         this.readyOrders = []; // cooked food ready for pickup
+        this.dayEnding = false;
         this.dayEarnings = 0;
         this.customersServed = 0;
         this.customersLost = 0;
@@ -857,9 +858,11 @@ class GameScene extends Phaser.Scene {
 
     update(time, delta) {
         this.handleMovement(delta);
-        this.updateAIWaiters(delta);
-        this.updateCustomers(delta);
-        this.updateKitchen(delta);
+        if (!this.dayEnding) {
+            this.updateAIWaiters(delta);
+            this.updateCustomers(delta);
+            this.updateKitchen(delta);
+        }
         this.updateDayTimer(delta);
         this.updateUI();
     }
@@ -1278,19 +1281,33 @@ class GameScene extends Phaser.Scene {
     // --- Day Timer ---
 
     updateDayTimer(delta) {
+        if (this.dayEnding) return;
+
         this.dayTimer -= delta;
 
         if (this.dayTimer <= 0) {
+            this.dayTimer = 0;
             this.endDay();
         }
     }
 
     endDay() {
-        // Stop spawning customers
-        this.customerSpawnTimer.remove();
+        if (this.dayEnding) return;
+        this.dayEnding = true;
 
-        // Wait for remaining customers to leave, then show shop
-        this.time.delayedCall(2000, () => {
+        // Stop spawning customers
+        if (this.customerSpawnTimer) {
+            this.customerSpawnTimer.remove();
+            this.customerSpawnTimer = null;
+        }
+
+        // Show "Day Over!" message
+        this.showStatusMessage('⏰ Day Over!');
+
+        // Let current customers finish for a moment, then clear out
+        this.time.delayedCall(1500, () => {
+            if (!this.scene.isActive()) return;
+
             // Force remaining customers out
             for (const table of this.tables) {
                 if (table.customer) {
@@ -1298,32 +1315,38 @@ class GameScene extends Phaser.Scene {
                 }
             }
 
-            this.time.delayedCall(1000, () => {
-                // Check for game over
-                if (this.money <= 0) {
-                    this.scene.start('GameOverScene', {
-                        day: this.day,
-                        finalMoney: this.money,
-                    });
-                } else {
-                    this.scene.start('ShopScene', {
-                        money: this.money,
-                        day: this.day,
-                        ownedTables: this.ownedTables,
-                        unlockedFood: this.unlockedFood,
-                        wallpaper: this.wallpaper,
-                        ownedWallpapers: this.ownedWallpapers,
-                        gameTrack: this.gameTrack,
-                        hiredWaiters: this.hiredWaiters,
-                        hasPatio: this.hasPatio,
-                        patioTables: this.patioTables,
-                        dayEarnings: this.dayEarnings,
-                        customersServed: this.customersServed,
-                        customersLost: this.customersLost,
-                    });
-                }
+            this.time.delayedCall(1200, () => {
+                if (!this.scene.isActive()) return;
+
+                this.goToNextScene();
             });
         });
+    }
+
+    goToNextScene() {
+        // Check for game over
+        if (this.money <= 0) {
+            this.scene.start('GameOverScene', {
+                day: this.day,
+                finalMoney: this.money,
+            });
+        } else {
+            this.scene.start('ShopScene', {
+                money: this.money,
+                day: this.day,
+                ownedTables: this.ownedTables,
+                unlockedFood: this.unlockedFood,
+                wallpaper: this.wallpaper,
+                ownedWallpapers: this.ownedWallpapers,
+                gameTrack: this.gameTrack,
+                hiredWaiters: this.hiredWaiters,
+                hasPatio: this.hasPatio,
+                patioTables: this.patioTables,
+                dayEarnings: this.dayEarnings,
+                customersServed: this.customersServed,
+                customersLost: this.customersLost,
+            });
+        }
     }
 
     // --- UI ---
