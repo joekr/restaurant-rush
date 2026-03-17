@@ -1702,23 +1702,29 @@ class GameScene extends Phaser.Scene {
             return;
         }
 
-        // Robber is active — steal money over time
+        // Robber is active — steal money over time (more robbers = more theft)
+        const gangSize = this.robberGang ? this.robberGang.length : 1;
         this.robberStealTimer += delta;
         if (this.robberStealTimer >= 1000) {
             this.robberStealTimer -= 1000;
-            const stolen = Math.min(ROBBER_STEAL_AMOUNT, this.money);
+            const stolen = Math.min(ROBBER_STEAL_AMOUNT * gangSize, this.money);
             if (stolen > 0) {
                 this.money -= stolen;
-                this.showFloatingText(
-                    this.robber.x, this.robber.y - 40,
-                    `-$${stolen}`, '#ff2222'
-                );
+                const showRobber = this.robberGang && this.robberGang.length > 0 ? this.robberGang[0] : null;
+                if (showRobber) {
+                    this.showFloatingText(
+                        showRobber.sprite.x, showRobber.sprite.y - 40,
+                        `-$${stolen}`, '#ff2222'
+                    );
+                }
             }
         }
 
-        // Shake the robber sprite for menacing effect
-        if (this.robber) {
-            this.robber.x = this.robberBaseX + (Math.random() - 0.5) * 3;
+        // Shake all robber sprites for menacing effect
+        if (this.robberGang) {
+            for (const r of this.robberGang) {
+                r.sprite.x = r.baseX + (Math.random() - 0.5) * 3;
+            }
         }
     }
 
@@ -1726,33 +1732,45 @@ class GameScene extends Phaser.Scene {
         this.robberActive = true;
         this.robberHits = 0;
         this.robberStealTimer = 0;
+        this.robberGang = [];
 
-        // Spawn at the door and run to a random spot in the dining area
-        const targetX = Phaser.Math.Between(100, 500);
-        const targetY = Phaser.Math.Between(280, 480);
+        // After day 3, robbers come in groups
+        const robberCount = this.day > 3 ? Math.min(1 + Math.floor((this.day - 3) / 2), 4) : 1;
+        const hitsNeeded = ROBBER_HITS_NEEDED * robberCount;
+        this.robberHitsNeeded = hitsNeeded;
 
-        this.robber = this.add.image(this.doorX, this.doorY, 'robber');
-        this.robber.setDepth(18);
+        // Spawn each robber
+        for (let r = 0; r < robberCount; r++) {
+            const targetX = Phaser.Math.Between(100, 500) + r * 40;
+            const targetY = Phaser.Math.Between(280, 460);
 
-        // Run in
-        this.tweens.add({
-            targets: this.robber,
-            x: targetX,
-            y: targetY,
-            duration: 600,
-            ease: 'Power2',
-            onComplete: () => {
-                this.robberBaseX = targetX;
-            },
-        });
-        this.robberBaseX = targetX;
+            const robSprite = this.add.image(this.doorX, this.doorY, 'robber');
+            robSprite.setDepth(18);
+            robSprite.setScale(0.85 + Math.random() * 0.2);
+
+            this.tweens.add({
+                targets: robSprite,
+                x: targetX,
+                y: targetY,
+                duration: 600 + r * 200,
+                ease: 'Power2',
+            });
+
+            this.robberGang.push({ sprite: robSprite, baseX: targetX, baseY: targetY });
+        }
+
+        // Primary robber reference (for backwards compat)
+        this.robber = this.robberGang[0].sprite;
+        this.robberBaseX = this.robberGang[0].baseX;
 
         // Alert!
+        const gangMsg = robberCount > 1 ? `${robberCount} ROBBERS` : 'ROBBER';
+        const hitsMsg = `Press SPACE ${hitsNeeded} times!`;
         if (this.hiredSecurity > 0) {
-            this.showStatusMessage('🚨 ROBBER! Security is on the way! 🚨');
+            this.showStatusMessage(`🚨 ${gangMsg}! Security is on the way! 🚨`);
             this.sendSecurityGuards();
         } else {
-            this.showStatusMessage('🚨 ROBBER! Press SPACE 3 times! 🚨');
+            this.showStatusMessage(`🚨 ${gangMsg}! ${hitsMsg} 🚨`);
         }
 
         // Robber hit counter display
@@ -1776,32 +1794,40 @@ class GameScene extends Phaser.Scene {
     }
 
     hitRobber() {
-        if (!this.robberActive || !this.robber) return;
+        if (!this.robberActive) return;
 
         this.robberHits++;
 
-        // Visual feedback — robber flashes and jumps
-        this.tweens.add({
-            targets: this.robber,
-            alpha: { from: 0.3, to: 1 },
-            y: this.robber.y - 10,
-            duration: 150,
-            yoyo: true,
-        });
-
-        this.showFloatingText(this.robber.x, this.robber.y - 30, '💥', '#ffaa00');
+        // Visual feedback — flash a random gang member
+        const gang = this.robberGang || [];
+        if (gang.length > 0) {
+            const target = gang[this.robberHits % gang.length];
+            this.tweens.add({
+                targets: target.sprite,
+                alpha: { from: 0.3, to: 1 },
+                y: target.sprite.y - 10,
+                duration: 150,
+                yoyo: true,
+            });
+            this.showFloatingText(target.sprite.x, target.sprite.y - 30, '💥', '#ffaa00');
+        }
         this.updateRobberUI();
 
-        if (this.robberHits >= ROBBER_HITS_NEEDED) {
+        if (this.robberHits >= (this.robberHitsNeeded || ROBBER_HITS_NEEDED)) {
             this.chaseAwayRobber();
         }
     }
 
     updateRobberUI() {
         if (!this.robberUI) return;
-        const remaining = ROBBER_HITS_NEEDED - this.robberHits;
-        const hits = '⬛'.repeat(this.robberHits) + '⬜'.repeat(remaining);
-        this.robberUI.setText(`🚨 ${hits} SPACE!`);
+        const total = this.robberHitsNeeded || ROBBER_HITS_NEEDED;
+        const remaining = total - this.robberHits;
+        if (total <= 6) {
+            const hits = '⬛'.repeat(this.robberHits) + '⬜'.repeat(remaining);
+            this.robberUI.setText(`🚨 ${hits} SPACE!`);
+        } else {
+            this.robberUI.setText(`🚨 ${this.robberHits}/${total} SPACE!`);
+        }
     }
 
     chaseAwayRobber() {
@@ -1814,24 +1840,26 @@ class GameScene extends Phaser.Scene {
             this.robberUI = null;
         }
 
-        this.showStatusMessage('Robber chased away! 🎉');
-        this.showFloatingText(this.robber.x, this.robber.y - 40, '😱 Bye!', '#44cc44');
+        const gangSize = this.robberGang ? this.robberGang.length : 1;
+        this.showStatusMessage(gangSize > 1 ? 'Robbers chased away! 🎉' : 'Robber chased away! 🎉');
 
-        // Run away animation
-        this.tweens.add({
-            targets: this.robber,
-            x: this.doorX,
-            y: this.doorY,
-            alpha: 0,
-            duration: 800,
-            ease: 'Power2',
-            onComplete: () => {
-                if (this.robber) {
-                    this.robber.destroy();
-                    this.robber = null;
-                }
-            },
-        });
+        // Run away animation for all gang members
+        if (this.robberGang) {
+            for (const r of this.robberGang) {
+                this.showFloatingText(r.sprite.x, r.sprite.y - 30, '😱', '#44cc44');
+                this.tweens.add({
+                    targets: r.sprite,
+                    x: this.doorX,
+                    y: this.doorY,
+                    alpha: 0,
+                    duration: 800 + Math.random() * 300,
+                    ease: 'Power2',
+                    onComplete: () => r.sprite.destroy(),
+                });
+            }
+            this.robberGang = [];
+        }
+        this.robber = null;
     }
 
     sendSecurityGuards() {
@@ -1905,10 +1933,13 @@ class GameScene extends Phaser.Scene {
             this.customerSpawnTimer = null;
         }
 
-        // Clean up robber if active
-        if (this.robberActive && this.robber) {
+        // Clean up robber gang if active
+        if (this.robberActive) {
             this.robberActive = false;
-            this.robber.destroy();
+            if (this.robberGang) {
+                for (const r of this.robberGang) r.sprite.destroy();
+                this.robberGang = [];
+            }
             this.robber = null;
             if (this.robberUI) { this.robberUI.destroy(); this.robberUI = null; }
         }
@@ -2000,8 +2031,10 @@ class GameScene extends Phaser.Scene {
                 day: this.day,
                 finalMoney: this.money,
             });
-        } else {
-            this.scene.start('ShopScene', {
+            return;
+        }
+
+        const shopData = {
                 money: this.money,
                 day: this.day,
                 ownedTables: this.ownedTables,
@@ -2020,7 +2053,13 @@ class GameScene extends Phaser.Scene {
                 dayEarnings: this.dayEarnings,
                 customersServed: this.customersServed,
                 customersLost: this.customersLost,
-            });
+        };
+
+        // Show robber cutscene after day 3 (only once)
+        if (this.day === 3) {
+            this.scene.start('RobberCutscene', shopData);
+        } else {
+            this.scene.start('ShopScene', shopData);
         }
     }
 
