@@ -11,10 +11,12 @@ class GameScene extends Phaser.Scene {
         this.wallpaper = data.wallpaper || WALLPAPERS[0].name;
         this.ownedWallpapers = data.ownedWallpapers || [];
         this.gameTrack = data.gameTrack || 'rush';
+        this.hiredWaiters = data.hiredWaiters || 0;
         this.dayTimer = 0;
         this.customerTimer = 0;
         this.tables = [];
         this.customers = [];
+        this.aiWaiters = [];
         this.carrying = null; // food item the waiter is carrying
         this.pendingOrders = []; // orders submitted to kitchen
         this.readyOrders = []; // cooked food ready for pickup
@@ -31,6 +33,7 @@ class GameScene extends Phaser.Scene {
         this.createTables();
         this.createKitchen();
         this.createPlayer();
+        this.createAIWaiters();
         this.createUI();
         this.setupInput();
 
@@ -174,6 +177,282 @@ class GameScene extends Phaser.Scene {
             .setDepth(9);
     }
 
+    createAIWaiters() {
+        for (let i = 0; i < this.hiredWaiters; i++) {
+            const startX = 150 + i * 120;
+            const startY = 400;
+
+            const sprite = this.add.image(startX, startY, `aiWaiter${i}`);
+            sprite.setDepth(10);
+
+            const highlight = this.add.circle(startX, startY, 16, AI_WAITER_COLORS[i].body, 0.3)
+                .setDepth(9);
+
+            const carryText = this.add.text(startX, startY, '', {
+                fontSize: '18px',
+            }).setOrigin(0.5).setDepth(11);
+
+            const nameTag = this.add.text(startX, startY - 30, AI_WAITER_COLORS[i].name, {
+                fontSize: '10px',
+                fontFamily: "'Comic Sans MS', sans-serif",
+                color: '#ffffff',
+                stroke: '#000000',
+                strokeThickness: 2,
+            }).setOrigin(0.5).setDepth(11);
+
+            const waiter = {
+                sprite,
+                highlight,
+                carryText,
+                nameTag,
+                x: startX,
+                y: startY,
+                state: 'idle', // idle, movingToTable, takingOrder, movingToKitchen, waitingForFood, movingToServe
+                targetTable: null,
+                carrying: null,
+                thinkTimer: 1000 + i * 500, // stagger initial thinking
+                targetX: startX,
+                targetY: startY,
+            };
+
+            this.aiWaiters.push(waiter);
+        }
+    }
+
+    updateAIWaiters(delta) {
+        for (const waiter of this.aiWaiters) {
+            // Move toward target
+            this.moveAIWaiter(waiter, delta);
+
+            // Update visual positions
+            waiter.sprite.setPosition(waiter.x, waiter.y);
+            waiter.highlight.setPosition(waiter.x, waiter.y + 5);
+            waiter.carryText.setPosition(waiter.x + 18, waiter.y - 12);
+            waiter.nameTag.setPosition(waiter.x, waiter.y - 30);
+
+            if (waiter.carrying) {
+                waiter.carryText.setText(waiter.carrying.emoji);
+            } else {
+                waiter.carryText.setText('');
+            }
+
+            // State machine
+            switch (waiter.state) {
+                case 'idle':
+                    this.aiWaiterIdle(waiter, delta);
+                    break;
+                case 'movingToTable':
+                    this.aiWaiterMovingToTable(waiter);
+                    break;
+                case 'takingOrder':
+                    this.aiWaiterTakingOrder(waiter, delta);
+                    break;
+                case 'movingToKitchen':
+                    this.aiWaiterMovingToKitchen(waiter);
+                    break;
+                case 'waitingForFood':
+                    this.aiWaiterWaitingForFood(waiter, delta);
+                    break;
+                case 'movingToServe':
+                    this.aiWaiterMovingToServe(waiter);
+                    break;
+            }
+        }
+    }
+
+    moveAIWaiter(waiter, delta) {
+        const dx = waiter.targetX - waiter.x;
+        const dy = waiter.targetY - waiter.y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+
+        if (dist > 5) {
+            const speed = AI_WAITER_SPEED * (delta / 1000);
+            const nx = dx / dist;
+            const ny = dy / dist;
+            waiter.x += nx * speed;
+            waiter.y += ny * speed;
+            waiter.x = Phaser.Math.Clamp(waiter.x, 40, GAME_WIDTH - 40);
+            waiter.y = Phaser.Math.Clamp(waiter.y, COUNTER_Y + 20, GAME_HEIGHT - 40);
+        }
+    }
+
+    aiWaiterAtTarget(waiter) {
+        const dx = waiter.targetX - waiter.x;
+        const dy = waiter.targetY - waiter.y;
+        return Math.sqrt(dx * dx + dy * dy) < 10;
+    }
+
+    aiWaiterIdle(waiter, delta) {
+        waiter.thinkTimer -= delta;
+        if (waiter.thinkTimer > 0) return;
+        waiter.thinkTimer = AI_WAITER_THINK_DELAY;
+
+        // Priority 1: If carrying food, find the matching table to serve
+        if (waiter.carrying) {
+            const table = this.tables.find(t =>
+                t.customer && t.orderTaken && !t.hasFood &&
+                t.order && t.order.name === waiter.carrying.name &&
+                !this.isTableClaimedByOtherAI(t, waiter)
+            );
+            if (table) {
+                waiter.targetTable = table;
+                waiter.targetX = table.x;
+                waiter.targetY = table.y + 20;
+                waiter.state = 'movingToServe';
+                table.claimedBy = waiter;
+                return;
+            }
+            // No matching table, just wait
+            return;
+        }
+
+        // Priority 2: Pick up ready food from kitchen
+        if (this.readyOrders.length > 0) {
+            // Check if there's a matching table that needs this food
+            const readyOrder = this.readyOrders.find(o => {
+                const table = this.tables.find(t =>
+                    t.customer && t.orderTaken && !t.hasFood &&
+                    t.order && t.order.name === o.item.name &&
+                    !this.isTableClaimedByOtherAI(t, waiter)
+                );
+                return !!table;
+            });
+            if (readyOrder) {
+                waiter.targetX = this.kitchenZone.x + Phaser.Math.Between(-30, 30);
+                waiter.targetY = this.kitchenZone.y + 30;
+                waiter.state = 'movingToKitchen';
+                return;
+            }
+        }
+
+        // Priority 3: Take an order from a waiting customer
+        const needsOrder = this.tables.find(t =>
+            t.customer && !t.orderTaken &&
+            !this.isTableClaimedByOtherAI(t, waiter)
+        );
+        if (needsOrder) {
+            waiter.targetTable = needsOrder;
+            waiter.targetX = needsOrder.x;
+            waiter.targetY = needsOrder.y + 20;
+            waiter.state = 'movingToTable';
+            needsOrder.claimedBy = waiter;
+            return;
+        }
+    }
+
+    isTableClaimedByOtherAI(table, currentWaiter) {
+        // Check if another AI waiter is already handling this table
+        return this.aiWaiters.some(w =>
+            w !== currentWaiter &&
+            w.targetTable === table &&
+            w.state !== 'idle'
+        );
+    }
+
+    aiWaiterMovingToTable(waiter) {
+        if (!this.aiWaiterAtTarget(waiter)) return;
+
+        const table = waiter.targetTable;
+        if (!table || !table.customer || table.orderTaken) {
+            // Customer left or someone else took the order
+            waiter.state = 'idle';
+            waiter.targetTable = null;
+            waiter.thinkTimer = AI_WAITER_THINK_DELAY;
+            return;
+        }
+
+        waiter.state = 'takingOrder';
+        waiter.thinkTimer = 500; // brief pause to "take order"
+    }
+
+    aiWaiterTakingOrder(waiter, delta) {
+        waiter.thinkTimer -= delta;
+        if (waiter.thinkTimer > 0) return;
+
+        const table = waiter.targetTable;
+        if (!table || !table.customer || table.orderTaken) {
+            waiter.state = 'idle';
+            waiter.targetTable = null;
+            waiter.thinkTimer = AI_WAITER_THINK_DELAY;
+            return;
+        }
+
+        // Take the order
+        this.takeOrder(table);
+        waiter.targetTable = null;
+        waiter.state = 'idle';
+        waiter.thinkTimer = AI_WAITER_THINK_DELAY;
+    }
+
+    aiWaiterMovingToKitchen(waiter) {
+        if (!this.aiWaiterAtTarget(waiter)) return;
+
+        waiter.state = 'waitingForFood';
+        waiter.thinkTimer = 300;
+    }
+
+    aiWaiterWaitingForFood(waiter, delta) {
+        waiter.thinkTimer -= delta;
+        if (waiter.thinkTimer > 0) return;
+
+        if (this.readyOrders.length > 0 && !waiter.carrying) {
+            // Find food that has a matching waiting table
+            const orderIndex = this.readyOrders.findIndex(o => {
+                return this.tables.some(t =>
+                    t.customer && t.orderTaken && !t.hasFood &&
+                    t.order && t.order.name === o.item.name
+                );
+            });
+
+            if (orderIndex >= 0) {
+                const order = this.readyOrders.splice(orderIndex, 1)[0];
+                waiter.carrying = order.item;
+                this.updateReadyFoodDisplay();
+                waiter.state = 'idle';
+                waiter.thinkTimer = 300;
+                return;
+            }
+        }
+
+        // Nothing to pick up, go back to idle
+        waiter.state = 'idle';
+        waiter.thinkTimer = AI_WAITER_THINK_DELAY;
+    }
+
+    aiWaiterMovingToServe(waiter) {
+        if (!this.aiWaiterAtTarget(waiter)) return;
+
+        const table = waiter.targetTable;
+        if (!table || !table.customer || !table.orderTaken || table.hasFood) {
+            // Something changed, drop back to idle
+            waiter.state = 'idle';
+            waiter.targetTable = null;
+            waiter.thinkTimer = AI_WAITER_THINK_DELAY;
+            return;
+        }
+
+        if (waiter.carrying && waiter.carrying.name === table.order.name) {
+            // Serve the food
+            table.hasFood = true;
+            waiter.carrying = null;
+
+            const foodEmoji = this.add.text(table.x, table.y, table.order.emoji, {
+                fontSize: '24px',
+            }).setOrigin(0.5).setDepth(15);
+
+            this.showFloatingText(table.x, table.y - 50, '😋 Yum!', '#44cc44');
+
+            this.time.delayedCall(1500, () => {
+                foodEmoji.destroy();
+                this.customerLeaves(table, true);
+            });
+        }
+
+        waiter.targetTable = null;
+        waiter.state = 'idle';
+        waiter.thinkTimer = AI_WAITER_THINK_DELAY;
+    }
+
     createUI() {
         // Top bar background
         this.add.rectangle(GAME_WIDTH / 2, 25, GAME_WIDTH, 50, COLORS.UI_BG, 0.85).setDepth(20);
@@ -252,6 +531,7 @@ class GameScene extends Phaser.Scene {
 
     update(time, delta) {
         this.handleMovement(delta);
+        this.updateAIWaiters(delta);
         this.updateCustomers(delta);
         this.updateKitchen(delta);
         this.updateDayTimer(delta);
@@ -449,6 +729,7 @@ class GameScene extends Phaser.Scene {
         table.order = null;
         table.orderTaken = false;
         table.hasFood = false;
+        table.claimedBy = null;
     }
 
     // --- Interaction System ---
@@ -678,6 +959,7 @@ class GameScene extends Phaser.Scene {
                         wallpaper: this.wallpaper,
                         ownedWallpapers: this.ownedWallpapers,
                         gameTrack: this.gameTrack,
+                        hiredWaiters: this.hiredWaiters,
                         dayEarnings: this.dayEarnings,
                         customersServed: this.customersServed,
                         customersLost: this.customersLost,

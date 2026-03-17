@@ -69,6 +69,17 @@ const WALLPAPERS = [
     { name: 'Golden', color: 0xaa8822, cost: 40 },
 ];
 
+// AI Waiter settings
+const AI_WAITER_SPEED = 150; // slower than player
+const AI_WAITER_THINK_DELAY = 800; // ms pause between actions
+const MAX_HIRED_WAITERS = 3;
+const AI_WAITER_COLORS = [
+    { body: 0xee6644, apron: 0xffddbb, name: 'Red' },
+    { body: 0x44bb66, apron: 0xccffdd, name: 'Green' },
+    { body: 0xcc44cc, apron: 0xffccff, name: 'Purple' },
+];
+const WAITER_HIRE_COSTS = [40, 70, 110];
+
 // Game settings
 const STARTING_MONEY = 30;
 const ORDER_PATIENCE = 12000; // ms customer waits to have order taken

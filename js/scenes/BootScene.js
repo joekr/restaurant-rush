@@ -72,5 +72,20 @@ class BootScene extends Phaser.Scene {
         bubbleGfx.fillTriangle(12, 36, 20, 36, 10, 44);
         bubbleGfx.generateTexture('bubble', 40, 48);
         bubbleGfx.destroy();
+
+        // AI Waiter textures
+        for (let i = 0; i < AI_WAITER_COLORS.length; i++) {
+            const c = AI_WAITER_COLORS[i];
+            const aiGfx = this.add.graphics();
+            aiGfx.fillStyle(c.body, 1);
+            aiGfx.fillCircle(16, 12, 10); // head
+            aiGfx.fillStyle(c.apron, 1);
+            aiGfx.fillRect(8, 20, 16, 16); // apron body
+            aiGfx.fillStyle(c.body, 1);
+            aiGfx.fillRect(6, 36, 6, 8); // left leg
+            aiGfx.fillRect(20, 36, 6, 8); // right leg
+            aiGfx.generateTexture(`aiWaiter${i}`, 32, 48);
+            aiGfx.destroy();
+        }
     }
 }

@@ -11,6 +11,7 @@ class ShopScene extends Phaser.Scene {
         this.wallpaper = data.wallpaper || WALLPAPERS[0].name;
         this.ownedWallpapers = data.ownedWallpapers || [];
         this.gameTrack = data.gameTrack || 'rush';
+        this.hiredWaiters = data.hiredWaiters || 0;
         this.dayEarnings = data.dayEarnings || 0;
         this.customersServed = data.customersServed || 0;
         this.customersLost = data.customersLost || 0;
@@ -82,6 +83,7 @@ class ShopScene extends Phaser.Scene {
                 wallpaper: this.wallpaper,
                 ownedWallpapers: [...this.ownedWallpapers],
                 gameTrack: this.gameTrack,
+                hiredWaiters: this.hiredWaiters,
             });
         });
 
@@ -114,6 +116,42 @@ class ShopScene extends Phaser.Scene {
             });
         }
         yPos += 45;
+
+        // --- Staff Section ---
+        this.add.text(100, yPos, '👥 Staff', {
+            fontSize: '18px',
+            fontFamily: "'Comic Sans MS', sans-serif",
+            color: '#ffaa44',
+        });
+        yPos += 30;
+
+        if (this.hiredWaiters < MAX_HIRED_WAITERS) {
+            const waiterIndex = this.hiredWaiters;
+            const cost = WAITER_HIRE_COSTS[waiterIndex];
+            const color = AI_WAITER_COLORS[waiterIndex];
+            this.createShopItem(100, yPos, `Hire ${color.name} Waiter ($${cost})`, `AI helper — takes orders and serves food (slower than you)`, cost, () => {
+                this.hiredWaiters++;
+                this.money -= cost;
+                this.refreshShop();
+            });
+        } else {
+            this.add.text(120, yPos + 4, '✅ Full staff hired!', {
+                fontSize: '13px',
+                fontFamily: "'Comic Sans MS', sans-serif",
+                color: '#888888',
+            });
+        }
+
+        // Show hired waiters
+        for (let i = 0; i < this.hiredWaiters; i++) {
+            const c = AI_WAITER_COLORS[i];
+            this.add.text(120, yPos + (i > 0 || this.hiredWaiters >= MAX_HIRED_WAITERS ? 0 : 38) + i * 22 + (this.hiredWaiters < MAX_HIRED_WAITERS ? 0 : 22), `✅ ${c.name} Waiter — hired!`, {
+                fontSize: '12px',
+                fontFamily: "'Comic Sans MS', sans-serif",
+                color: '#888888',
+            });
+        }
+        yPos += 45 + this.hiredWaiters * 22;
 
         // --- Food Section ---
         this.add.text(100, yPos, '🍽️ New Menu Items', {
@@ -285,6 +323,7 @@ class ShopScene extends Phaser.Scene {
             wallpaper: this.wallpaper,
             ownedWallpapers: [...this.ownedWallpapers],
             gameTrack: this.gameTrack,
+            hiredWaiters: this.hiredWaiters,
             dayEarnings: this.dayEarnings,
             customersServed: this.customersServed,
             customersLost: this.customersLost,
