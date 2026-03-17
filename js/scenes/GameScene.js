@@ -1030,13 +1030,26 @@ class GameScene extends Phaser.Scene {
         const customer = table.customer;
 
         if (served) {
-            // Happy departure + money
-            const tip = table.order.price;
+            // Calculate tip + speed bonus
+            const basePrice = table.order.price;
+            const deliveryRatio = table.patience / table.maxPatience;
+            const speedBonus = (table.orderTakenInGreen && deliveryRatio > 0.5)
+                ? Math.round(basePrice * 0.5)
+                : 0;
+            const tip = basePrice + speedBonus;
+
             this.money += tip;
             this.dayEarnings += tip;
             this.customersServed++;
-            this.showFloatingText(table.x, table.y - 40, `+$${tip}`, '#44dd44');
-            this.showStatusMessage(`Served! +$${tip} 🎉`);
+
+            if (speedBonus > 0) {
+                this.showFloatingText(table.x - 20, table.y - 40, `+$${basePrice}`, '#44dd44');
+                this.showFloatingText(table.x + 25, table.y - 55, `+$${speedBonus} BONUS!`, '#ffdd00');
+                this.showStatusMessage(`Speed bonus! +$${tip} ⚡🎉`);
+            } else {
+                this.showFloatingText(table.x, table.y - 40, `+$${tip}`, '#44dd44');
+                this.showStatusMessage(`Served! +$${tip} 🎉`);
+            }
         } else {
             this.customersLost++;
             this.showFloatingText(table.x, table.y - 40, '😤', '#ff4444');
@@ -1126,6 +1139,9 @@ class GameScene extends Phaser.Scene {
     }
 
     takeOrder(table) {
+        // Track if order was taken while patience was still green (>50%)
+        const orderRatio = table.patience / table.maxPatience;
+        table.orderTakenInGreen = orderRatio > 0.5;
         table.orderTaken = true;
 
         // Reset patience to delivery timer
