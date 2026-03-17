@@ -477,8 +477,8 @@ class GameScene extends Phaser.Scene {
 
         if (!table.customer) return;
 
-        // If customer is waiting to order and we're not carrying food
-        if (!table.orderTaken && !this.carrying) {
+        // If customer is waiting to order, take their order (can do this while carrying food)
+        if (!table.orderTaken) {
             this.takeOrder(table);
             return;
         }
