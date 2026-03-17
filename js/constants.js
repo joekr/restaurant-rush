@@ -57,6 +57,18 @@ const EXTRA_TABLE_POSITIONS = [
     { x: 700, y: 470 },
 ];
 
+// Wallpaper options
+const WALLPAPERS = [
+    { name: 'Classic Wood', color: 0x8b6914, cost: 0 },
+    { name: 'Ocean Blue', color: 0x2266aa, cost: 20 },
+    { name: 'Sunset Orange', color: 0xcc6622, cost: 20 },
+    { name: 'Forest Green', color: 0x2a7a3a, cost: 25 },
+    { name: 'Royal Purple', color: 0x6633aa, cost: 30 },
+    { name: 'Bubblegum Pink', color: 0xcc4488, cost: 30 },
+    { name: 'Midnight', color: 0x222244, cost: 35 },
+    { name: 'Golden', color: 0xaa8822, cost: 40 },
+];
+
 // Game settings
 const STARTING_MONEY = 30;
 const ORDER_PATIENCE = 12000; // ms customer waits to have order taken

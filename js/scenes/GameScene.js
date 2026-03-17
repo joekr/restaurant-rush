@@ -8,6 +8,8 @@ class GameScene extends Phaser.Scene {
         this.day = data.day || 1;
         this.ownedTables = data.ownedTables || STARTING_TABLES.length;
         this.unlockedFood = data.unlockedFood || [];
+        this.wallpaper = data.wallpaper || WALLPAPERS[0].name;
+        this.ownedWallpapers = data.ownedWallpapers || [];
         this.dayTimer = 0;
         this.customerTimer = 0;
         this.tables = [];
@@ -44,23 +46,27 @@ class GameScene extends Phaser.Scene {
     }
 
     drawRestaurant() {
+        // Get wallpaper color
+        const wp = WALLPAPERS.find(w => w.name === this.wallpaper) || WALLPAPERS[0];
+        const wallColor = wp.color;
+
         // Floor
         this.add.rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, GAME_WIDTH, GAME_HEIGHT, COLORS.FLOOR);
 
         // Kitchen area
         this.add.rectangle(GAME_WIDTH / 2, KITCHEN_Y + KITCHEN_HEIGHT / 2, GAME_WIDTH - 40, KITCHEN_HEIGHT, COLORS.KITCHEN_FLOOR);
 
-        // Kitchen wall
-        this.add.rectangle(GAME_WIDTH / 2, KITCHEN_Y - 5, GAME_WIDTH - 40, 10, COLORS.WALL);
+        // Kitchen wall (uses wallpaper)
+        this.add.rectangle(GAME_WIDTH / 2, KITCHEN_Y - 5, GAME_WIDTH - 40, 10, wallColor);
 
         // Counter
         this.add.rectangle(GAME_WIDTH / 2, COUNTER_Y, GAME_WIDTH - 40, 12, COLORS.COUNTER);
-        this.add.rectangle(GAME_WIDTH / 2, COUNTER_Y, GAME_WIDTH - 40, 12, COLORS.WALL)
+        this.add.rectangle(GAME_WIDTH / 2, COUNTER_Y, GAME_WIDTH - 40, 12, wallColor)
             .setAlpha(0.3);
 
-        // Side walls
-        this.add.rectangle(20, GAME_HEIGHT / 2, 10, GAME_HEIGHT, COLORS.WALL);
-        this.add.rectangle(GAME_WIDTH - 20, GAME_HEIGHT / 2, 10, GAME_HEIGHT, COLORS.WALL);
+        // Side walls (uses wallpaper)
+        this.add.rectangle(20, GAME_HEIGHT / 2, 10, GAME_HEIGHT, wallColor);
+        this.add.rectangle(GAME_WIDTH - 20, GAME_HEIGHT / 2, 10, GAME_HEIGHT, wallColor);
 
         // Door
         this.doorX = GAME_WIDTH - 60;
@@ -665,6 +671,8 @@ class GameScene extends Phaser.Scene {
                         day: this.day,
                         ownedTables: this.ownedTables,
                         unlockedFood: this.unlockedFood,
+                        wallpaper: this.wallpaper,
+                        ownedWallpapers: this.ownedWallpapers,
                         dayEarnings: this.dayEarnings,
                         customersServed: this.customersServed,
                         customersLost: this.customersLost,
