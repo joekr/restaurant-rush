@@ -1863,12 +1863,17 @@ class GameScene extends Phaser.Scene {
     }
 
     sendSecurityGuards() {
-        // Each guard auto-hits the robber on a timer
-        // More guards = faster response
-        const delayPerHit = SECURITY_CHASE_DELAY / this.hiredSecurity;
+        // All guards rush in together — more guards = more hits per wave
+        const totalHits = this.robberHitsNeeded || ROBBER_HITS_NEEDED;
+        const guardsPerWave = this.hiredSecurity;
+        const waves = Math.ceil(totalHits / guardsPerWave);
+        const waveDelay = Math.max(300, 800 / this.hiredSecurity); // faster with more guards
 
-        for (let i = 0; i < ROBBER_HITS_NEEDED; i++) {
-            const hitDelay = 800 + delayPerHit * i; // stagger hits
+        let hitIndex = 0;
+        for (let i = 0; i < totalHits; i++) {
+            const wave = Math.floor(i / guardsPerWave);
+            const posInWave = i % guardsPerWave;
+            const hitDelay = 500 + wave * waveDelay + posInWave * 100; // slight stagger within wave
 
             this.time.delayedCall(hitDelay, () => {
                 if (!this.scene.isActive() || !this.robberActive) return;
@@ -2055,8 +2060,10 @@ class GameScene extends Phaser.Scene {
                 customersLost: this.customersLost,
         };
 
-        // Show robber cutscene after day 3 (only once)
-        if (this.day === 3) {
+        // Special cutscenes at end of certain days
+        if (this.day === 2) {
+            this.scene.start('PartyCutscene', shopData);
+        } else if (this.day === 3) {
             this.scene.start('RobberCutscene', shopData);
         } else {
             this.scene.start('ShopScene', shopData);

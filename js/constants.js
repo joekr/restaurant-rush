@@ -198,8 +198,8 @@ const AI_WAITER_COLORS = [
 const WAITER_HIRE_COSTS = [40, 70, 110];
 
 // Security guard settings
-const MAX_SECURITY = 2;
-const SECURITY_COSTS = [60, 100];
+const MAX_SECURITY = 10;
+const SECURITY_COSTS = [10, 10, 10, 10, 10, 10, 10, 10, 10, 10];
 const SECURITY_CHASE_DELAY = 2000; // ms before guard reaches robber (per guard, stacks)
 
 // VIP Monkey settings
