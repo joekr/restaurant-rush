@@ -763,6 +763,9 @@ class GameScene extends Phaser.Scene {
         this.player = this.add.image(GAME_WIDTH / 2, 350, `player_${this.character}`);
         this.player.setDepth(10);
 
+        // Tray graphic (shown when carrying food)
+        this.playerTray = this.add.graphics().setDepth(10.5);
+
         // Carrying indicator (shows what food the waiter holds)
         this.carryText = this.add.text(0, 0, '', {
             fontSize: '20px',
@@ -784,6 +787,8 @@ class GameScene extends Phaser.Scene {
             const highlight = this.add.circle(startX, startY, 16, AI_WAITER_COLORS[i].body, 0.3)
                 .setDepth(9);
 
+            const trayGfx = this.add.graphics().setDepth(10.5);
+
             const carryText = this.add.text(startX, startY, '', {
                 fontSize: '18px',
             }).setOrigin(0.5).setDepth(11);
@@ -799,6 +804,7 @@ class GameScene extends Phaser.Scene {
             const waiter = {
                 sprite,
                 highlight,
+                trayGfx,
                 carryText,
                 nameTag,
                 x: startX,
@@ -823,13 +829,17 @@ class GameScene extends Phaser.Scene {
             // Update visual positions
             waiter.sprite.setPosition(waiter.x, waiter.y);
             waiter.highlight.setPosition(waiter.x, waiter.y + 5);
-            waiter.carryText.setPosition(waiter.x + 18, waiter.y - 12);
+            const wtx = waiter.x + 18;
+            const wty = waiter.y - 10;
+            waiter.carryText.setPosition(wtx, wty - 8);
             waiter.nameTag.setPosition(waiter.x, waiter.y - 30);
 
             if (waiter.carrying) {
                 waiter.carryText.setText(waiter.carrying.emoji);
+                this.drawTray(waiter.trayGfx, wtx, wty);
             } else {
                 waiter.carryText.setText('');
+                this.clearTray(waiter.trayGfx);
             }
 
             // State machine
@@ -1241,9 +1251,16 @@ class GameScene extends Phaser.Scene {
         this.player.x = Phaser.Math.Clamp(this.player.x, 40, GAME_WIDTH - 40);
         this.player.y = Phaser.Math.Clamp(this.player.y, COUNTER_Y + 20, GAME_HEIGHT - 40);
 
-        // Update highlight and carry text position
+        // Update highlight, tray, and carry text position
         this.playerHighlight.setPosition(this.player.x, this.player.y + 8);
-        this.carryText.setPosition(this.player.x + 22, this.player.y - 18);
+        const trayX = this.player.x + 22;
+        const trayY = this.player.y - 14;
+        this.carryText.setPosition(trayX, trayY - 8);
+        if (this.carrying) {
+            this.drawTray(this.playerTray, trayX, trayY);
+        } else {
+            this.clearTray(this.playerTray);
+        }
     }
 
     // --- Customer System ---
@@ -1966,6 +1983,23 @@ class GameScene extends Phaser.Scene {
     }
 
     // --- Helpers ---
+
+    drawTray(gfx, x, y) {
+        gfx.clear();
+        // Tray base — flat oval
+        gfx.fillStyle(0xc0c0c0, 1);
+        gfx.fillEllipse(x, y + 2, 28, 8);
+        // Tray rim — darker edge
+        gfx.lineStyle(1.5, 0x888888, 0.8);
+        gfx.strokeEllipse(x, y + 2, 28, 8);
+        // Shine highlight
+        gfx.fillStyle(0xffffff, 0.4);
+        gfx.fillEllipse(x - 4, y, 12, 3);
+    }
+
+    clearTray(gfx) {
+        gfx.clear();
+    }
 
     showFloatingText(x, y, text, color) {
         const ft = this.add.text(x, y, text, {
