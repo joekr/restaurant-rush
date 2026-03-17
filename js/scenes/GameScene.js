@@ -12,6 +12,8 @@ class GameScene extends Phaser.Scene {
         this.ownedWallpapers = data.ownedWallpapers || [];
         this.gameTrack = data.gameTrack || 'rush';
         this.hiredWaiters = data.hiredWaiters || 0;
+        this.hasPatio = data.hasPatio || false;
+        this.patioTables = data.patioTables || 0;
         this.dayTimer = 0;
         this.customerTimer = 0;
         this.tables = [];
@@ -57,20 +59,27 @@ class GameScene extends Phaser.Scene {
         const wallColor = wp.color;
         const wallThickness = 28;
         const gfx = this.add.graphics();
+        const indoorRight = this.hasPatio ? PATIO_X : GAME_WIDTH - wallThickness;
 
-        // === WALLS (wallpaper color fills everything) ===
-        this.add.rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, GAME_WIDTH, GAME_HEIGHT, wallColor);
+        // === PATIO (draw first, behind everything) ===
+        if (this.hasPatio) {
+            this.drawPatio(gfx, PATIO_X, wallThickness);
+        }
+
+        // === WALLS (wallpaper color fills indoor area) ===
+        const indoorWidth = this.hasPatio ? PATIO_X + wallThickness : GAME_WIDTH;
+        this.add.rectangle(indoorWidth / 2, GAME_HEIGHT / 2, indoorWidth, GAME_HEIGHT, wallColor);
 
         // Wallpaper pattern — subtle lighter stripes
         gfx.fillStyle(0xffffff, 0.04);
-        for (let sx = 0; sx < GAME_WIDTH; sx += 30) {
+        for (let sx = 0; sx < indoorWidth; sx += 30) {
             gfx.fillRect(sx, 0, 14, GAME_HEIGHT);
         }
 
         // === DINING FLOOR — checkerboard tile ===
         const floorTop = COUNTER_Y + 28;
         const floorLeft = wallThickness;
-        const floorRight = GAME_WIDTH - wallThickness;
+        const floorRight = indoorRight;
         const floorBottom = GAME_HEIGHT - wallThickness;
         const tileSize = 32;
 
@@ -97,23 +106,24 @@ class GameScene extends Phaser.Scene {
         gfx.strokeRoundedRect(floorLeft, floorTop, floorRight - floorLeft, floorBottom - floorTop, 6);
 
         // === KITCHEN FLOOR ===
+        const kitchenWidth = indoorRight - wallThickness;
         gfx.fillStyle(COLORS.KITCHEN_FLOOR, 1);
-        gfx.fillRoundedRect(wallThickness, KITCHEN_Y, GAME_WIDTH - wallThickness * 2, KITCHEN_HEIGHT, 4);
+        gfx.fillRoundedRect(wallThickness, KITCHEN_Y, kitchenWidth, KITCHEN_HEIGHT, 4);
 
         // Kitchen tile pattern (smaller)
-        for (let tx = wallThickness; tx < GAME_WIDTH - wallThickness; tx += 20) {
+        for (let tx = wallThickness; tx < indoorRight; tx += 20) {
             for (let ty = KITCHEN_Y; ty < KITCHEN_Y + KITCHEN_HEIGHT; ty += 20) {
                 const col = Math.floor((tx - wallThickness) / 20);
                 const row = Math.floor((ty - KITCHEN_Y) / 20);
                 if ((col + row) % 2 === 0) {
                     gfx.fillStyle(0x000000, 0.04);
-                    gfx.fillRect(tx, ty, Math.min(20, GAME_WIDTH - wallThickness - tx), Math.min(20, KITCHEN_Y + KITCHEN_HEIGHT - ty));
+                    gfx.fillRect(tx, ty, Math.min(20, indoorRight - tx), Math.min(20, KITCHEN_Y + KITCHEN_HEIGHT - ty));
                 }
             }
         }
 
         gfx.lineStyle(2, 0x000000, 0.15);
-        gfx.strokeRoundedRect(wallThickness, KITCHEN_Y, GAME_WIDTH - wallThickness * 2, KITCHEN_HEIGHT, 4);
+        gfx.strokeRoundedRect(wallThickness, KITCHEN_Y, kitchenWidth, KITCHEN_HEIGHT, 4);
 
         // === KITCHEN APPLIANCES ===
         // Stove
@@ -130,71 +140,81 @@ class GameScene extends Phaser.Scene {
         gfx.strokeCircle(wallThickness + 62, KITCHEN_Y + 48, 6);
 
         // Fridge
+        const fridgeX = indoorRight - 52;
         gfx.fillStyle(0xcccccc, 1);
-        gfx.fillRoundedRect(GAME_WIDTH - wallThickness - 80, KITCHEN_Y + 10, 50, 55, 6);
+        gfx.fillRoundedRect(fridgeX, KITCHEN_Y + 10, 50, 55, 6);
         gfx.lineStyle(2.5, 0x999999, 1);
-        gfx.strokeRoundedRect(GAME_WIDTH - wallThickness - 80, KITCHEN_Y + 10, 50, 55, 6);
+        gfx.strokeRoundedRect(fridgeX, KITCHEN_Y + 10, 50, 55, 6);
         // Fridge handle
         gfx.lineStyle(3, 0x888888, 1);
-        gfx.lineBetween(GAME_WIDTH - wallThickness - 36, KITCHEN_Y + 20, GAME_WIDTH - wallThickness - 36, KITCHEN_Y + 55);
+        gfx.lineBetween(fridgeX + 44, KITCHEN_Y + 20, fridgeX + 44, KITCHEN_Y + 55);
         // Fridge line
         gfx.lineStyle(1, 0x999999, 0.5);
-        gfx.lineBetween(GAME_WIDTH - wallThickness - 78, KITCHEN_Y + 38, GAME_WIDTH - wallThickness - 32, KITCHEN_Y + 38);
+        gfx.lineBetween(fridgeX + 2, KITCHEN_Y + 38, fridgeX + 48, KITCHEN_Y + 38);
 
-        // Sink
+        // Sink (centered in indoor kitchen)
+        const sinkX = (wallThickness + indoorRight) / 2;
         gfx.fillStyle(0xdddddd, 1);
-        gfx.fillRoundedRect(GAME_WIDTH / 2 - 25, KITCHEN_Y + 20, 50, 35, 8);
+        gfx.fillRoundedRect(sinkX - 25, KITCHEN_Y + 20, 50, 35, 8);
         gfx.lineStyle(2, 0xaaaaaa, 1);
-        gfx.strokeRoundedRect(GAME_WIDTH / 2 - 25, KITCHEN_Y + 20, 50, 35, 8);
+        gfx.strokeRoundedRect(sinkX - 25, KITCHEN_Y + 20, 50, 35, 8);
         // Faucet
         gfx.fillStyle(0x999999, 1);
-        gfx.fillRoundedRect(GAME_WIDTH / 2 - 3, KITCHEN_Y + 12, 6, 12, 2);
-        gfx.fillCircle(GAME_WIDTH / 2, KITCHEN_Y + 12, 5);
+        gfx.fillRoundedRect(sinkX - 3, KITCHEN_Y + 12, 6, 12, 2);
+        gfx.fillCircle(sinkX, KITCHEN_Y + 12, 5);
         // Water
         gfx.fillStyle(0x88ccff, 0.3);
-        gfx.fillEllipse(GAME_WIDTH / 2, KITCHEN_Y + 40, 30, 16);
+        gfx.fillEllipse(sinkX, KITCHEN_Y + 40, 30, 16);
 
         // === COUNTER (big, thick, clearly visible) ===
         const counterH = 28;
         const counterTop = COUNTER_Y - 4;
+        const counterWidth = indoorRight - wallThickness;
         // Counter body
         gfx.fillStyle(0x8B5E34, 1);
-        gfx.fillRoundedRect(wallThickness - 2, counterTop, GAME_WIDTH - wallThickness * 2 + 4, counterH, 6);
+        gfx.fillRoundedRect(wallThickness - 2, counterTop, counterWidth + 4, counterH, 6);
         // Counter top surface
         gfx.fillStyle(COLORS.COUNTER, 1);
-        gfx.fillRoundedRect(wallThickness, counterTop, GAME_WIDTH - wallThickness * 2, counterH - 8, 5);
+        gfx.fillRoundedRect(wallThickness, counterTop, counterWidth, counterH - 8, 5);
         // Counter highlight shine
         gfx.fillStyle(0xffffff, 0.2);
-        gfx.fillRoundedRect(wallThickness + 6, counterTop + 2, GAME_WIDTH - wallThickness * 2 - 12, 8, 4);
+        gfx.fillRoundedRect(wallThickness + 6, counterTop + 2, counterWidth - 12, 8, 4);
         // Thick outline
         gfx.lineStyle(3, 0x000000, 0.25);
-        gfx.strokeRoundedRect(wallThickness - 2, counterTop, GAME_WIDTH - wallThickness * 2 + 4, counterH, 6);
+        gfx.strokeRoundedRect(wallThickness - 2, counterTop, counterWidth + 4, counterH, 6);
         // Counter front edge detail
         gfx.fillStyle(0x6b4226, 1);
-        gfx.fillRoundedRect(wallThickness, counterTop + counterH - 8, GAME_WIDTH - wallThickness * 2, 8, { tl: 0, tr: 0, bl: 5, br: 5 });
+        gfx.fillRoundedRect(wallThickness, counterTop + counterH - 8, counterWidth, 8, { tl: 0, tr: 0, bl: 5, br: 5 });
 
         // === WALL DECORATIONS ===
         // Picture frames on back wall (above kitchen)
         const frameY = KITCHEN_Y - 14;
         this.drawWallFrame(gfx, 160, frameY, '🍕');
-        this.drawWallFrame(gfx, 380, frameY, '⭐');
-        this.drawWallFrame(gfx, 550, frameY, '🍔');
-        this.drawWallFrame(gfx, 740, frameY, '❤️');
+        this.drawWallFrame(gfx, 340, frameY, '⭐');
+        this.drawWallFrame(gfx, 500, frameY, '🍔');
+        if (!this.hasPatio) {
+            this.drawWallFrame(gfx, 740, frameY, '❤️');
+        }
 
         // Wall sconce lights on side walls
         this.drawWallLight(gfx, wallThickness + 2, 320);
-        this.drawWallLight(gfx, GAME_WIDTH - wallThickness - 2, 320);
+        if (!this.hasPatio) {
+            this.drawWallLight(gfx, GAME_WIDTH - wallThickness - 2, 320);
+            this.drawWallLight(gfx, GAME_WIDTH - wallThickness - 2, 460);
+        }
         this.drawWallLight(gfx, wallThickness + 2, 460);
-        this.drawWallLight(gfx, GAME_WIDTH - wallThickness - 2, 460);
 
         // Baseboard trim
         gfx.fillStyle(0x000000, 0.12);
         gfx.fillRect(wallThickness, floorBottom - 4, floorRight - floorLeft, 4);
         gfx.fillRect(wallThickness, floorTop, 4, floorBottom - floorTop);
-        gfx.fillRect(floorRight - 4, floorTop, 4, floorBottom - floorTop);
+        if (!this.hasPatio) {
+            gfx.fillRect(floorRight - 4, floorTop, 4, floorBottom - floorTop);
+        }
 
-        // === DOOR (rounded, cartoony) ===
-        this.doorX = GAME_WIDTH - 65;
+        // === DOOR (on bottom wall) ===
+        const doorWallX = this.hasPatio ? (wallThickness + indoorRight) / 2 : GAME_WIDTH - 65;
+        this.doorX = doorWallX;
         this.doorY = GAME_HEIGHT - wallThickness;
         gfx.fillStyle(0x8B4513, 1);
         gfx.fillRoundedRect(this.doorX - 28, this.doorY - 14, 56, wallThickness + 4, { tl: 8, tr: 8, bl: 0, br: 0 });
@@ -234,7 +254,23 @@ class GameScene extends Phaser.Scene {
 
         // === DECORATIVE PLANTS ===
         this.add.text(wallThickness + 12, floorTop + 10, '🪴', { fontSize: '22px' }).setOrigin(0.5);
-        this.add.text(GAME_WIDTH - wallThickness - 12, floorTop + 10, '🪴', { fontSize: '22px' }).setOrigin(0.5);
+        if (!this.hasPatio) {
+            this.add.text(GAME_WIDTH - wallThickness - 12, floorTop + 10, '🪴', { fontSize: '22px' }).setOrigin(0.5);
+        }
+
+        // === PATIO DOOR (opening in right wall) ===
+        if (this.hasPatio) {
+            const patioDoorY = 340;
+            // Archway opening
+            gfx.fillStyle(0x88ccff, 0.3);
+            gfx.fillRoundedRect(indoorRight - 4, patioDoorY - 35, 12, 70, { tl: 8, tr: 8, bl: 0, br: 0 });
+            // Arrow pointing to patio
+            this.add.text(indoorRight + 2, patioDoorY, '▸', {
+                fontSize: '18px',
+                fontFamily: "'Comic Sans MS', sans-serif",
+                color: '#66aa44',
+            }).setOrigin(0.5);
+        }
     }
 
     drawWallFrame(gfx, x, y, emoji) {
@@ -263,16 +299,120 @@ class GameScene extends Phaser.Scene {
         gfx.strokeCircle(x, y + 4, 5);
     }
 
+    drawPatio(gfx, patioX, wallThickness) {
+        const patioLeft = patioX + 10;
+        const patioRight = GAME_WIDTH - 10;
+        const patioTop = 60;
+        const patioBottom = GAME_HEIGHT - 10;
+
+        // Sky / outdoor background
+        gfx.fillStyle(0x88ccee, 1);
+        gfx.fillRect(patioX, 0, GAME_WIDTH - patioX, GAME_HEIGHT);
+
+        // Grass area at bottom
+        gfx.fillStyle(0x66aa44, 1);
+        gfx.fillRect(patioX, patioBottom - 20, GAME_WIDTH - patioX, 30);
+        // Grass tufts
+        gfx.fillStyle(0x55993a, 1);
+        for (let gx = patioX + 15; gx < GAME_WIDTH - 10; gx += 25) {
+            gfx.fillTriangle(gx - 4, patioBottom - 18, gx, patioBottom - 28, gx + 4, patioBottom - 18);
+        }
+
+        // Patio floor (wooden deck)
+        gfx.fillStyle(0xc4a46a, 1);
+        gfx.fillRoundedRect(patioLeft, patioTop, patioRight - patioLeft, patioBottom - patioTop - 22, 6);
+        // Deck planks
+        gfx.lineStyle(1, 0x000000, 0.06);
+        for (let py = patioTop + 20; py < patioBottom - 30; py += 20) {
+            gfx.lineBetween(patioLeft + 4, py, patioRight - 4, py);
+        }
+        // Deck outline
+        gfx.lineStyle(2.5, 0x000000, 0.15);
+        gfx.strokeRoundedRect(patioLeft, patioTop, patioRight - patioLeft, patioBottom - patioTop - 22, 6);
+
+        // Fence along top and right
+        const fenceColor = 0xdddddd;
+        const fenceY = patioTop - 5;
+        // Top fence rail
+        gfx.fillStyle(fenceColor, 1);
+        gfx.fillRoundedRect(patioLeft, fenceY, patioRight - patioLeft, 8, 3);
+        gfx.fillRoundedRect(patioLeft, fenceY + 20, patioRight - patioLeft, 4, 2);
+        // Right fence rail
+        gfx.fillRoundedRect(patioRight - 8, fenceY, 8, patioBottom - patioTop - 15, 3);
+        gfx.fillRoundedRect(patioRight - 20, fenceY, 4, patioBottom - patioTop - 15, 2);
+        // Fence posts
+        gfx.fillStyle(0xcccccc, 1);
+        for (let fx = patioLeft; fx <= patioRight - 8; fx += 50) {
+            gfx.fillRoundedRect(fx, fenceY - 4, 6, 32, 2);
+        }
+        // Fence outlines
+        gfx.lineStyle(1.5, 0x000000, 0.1);
+        gfx.strokeRoundedRect(patioLeft, fenceY, patioRight - patioLeft, 8, 3);
+
+        // Umbrellas
+        const umbrellaPositions = [
+            { x: 730, y: 230 },
+            { x: 840, y: 230 },
+        ];
+        for (const u of umbrellaPositions) {
+            // Pole
+            gfx.fillStyle(0x888888, 1);
+            gfx.fillRect(u.x - 2, u.y - 10, 4, 60);
+            // Umbrella canopy
+            gfx.fillStyle(0xcc3333, 0.8);
+            gfx.fillTriangle(u.x - 40, u.y - 5, u.x, u.y - 35, u.x + 40, u.y - 5);
+            // Alternate stripe
+            gfx.fillStyle(0xffffff, 0.3);
+            gfx.fillTriangle(u.x - 20, u.y - 5, u.x, u.y - 35, u.x + 20, u.y - 5);
+            gfx.lineStyle(2, 0x000000, 0.15);
+            gfx.strokeTriangle(u.x - 40, u.y - 5, u.x, u.y - 35, u.x + 40, u.y - 5);
+        }
+
+        // Decorative plants
+        this.add.text(patioLeft + 10, patioTop + 10, '🌿', { fontSize: '18px' }).setOrigin(0.5);
+        this.add.text(patioRight - 15, patioTop + 10, '🌻', { fontSize: '18px' }).setOrigin(0.5);
+        this.add.text(patioLeft + 10, patioBottom - 35, '🌺', { fontSize: '18px' }).setOrigin(0.5);
+        this.add.text(patioRight - 15, patioBottom - 35, '🪻', { fontSize: '18px' }).setOrigin(0.5);
+
+        // String lights across the top
+        gfx.lineStyle(1.5, 0x333333, 0.3);
+        gfx.lineBetween(patioLeft + 5, patioTop + 15, patioRight - 10, patioTop + 15);
+        const bulbColors = [0xffdd44, 0xff6644, 0x44ddff, 0x44ff88, 0xff88cc];
+        for (let bx = patioLeft + 20; bx < patioRight - 15; bx += 28) {
+            const bc = bulbColors[(bx / 28) % bulbColors.length | 0];
+            gfx.fillStyle(bc, 0.8);
+            gfx.fillCircle(bx, patioTop + 18, 4);
+        }
+
+        // "PATIO" sign
+        this.add.text((patioLeft + patioRight) / 2, patioTop + 38, '☀️ PATIO', {
+            fontSize: '14px',
+            fontFamily: "'Comic Sans MS', sans-serif",
+            color: '#665522',
+            stroke: '#ffffff',
+            strokeThickness: 2,
+        }).setOrigin(0.5);
+    }
+
     createTables() {
-        const allPositions = [...STARTING_TABLES, ...EXTRA_TABLE_POSITIONS];
-        for (let i = 0; i < this.ownedTables && i < allPositions.length; i++) {
-            const pos = allPositions[i];
-            const table = this.createTable(pos.x, pos.y, i);
+        // Indoor tables
+        const indoorPositions = [...STARTING_TABLES, ...EXTRA_TABLE_POSITIONS];
+        for (let i = 0; i < this.ownedTables && i < indoorPositions.length; i++) {
+            const pos = indoorPositions[i];
+            const table = this.createTable(pos.x, pos.y, this.tables.length);
             this.tables.push(table);
+        }
+        // Patio tables
+        if (this.hasPatio) {
+            for (let i = 0; i < this.patioTables && i < PATIO_TABLE_POSITIONS.length; i++) {
+                const pos = PATIO_TABLE_POSITIONS[i];
+                const table = this.createTable(pos.x, pos.y, this.tables.length, true);
+                this.tables.push(table);
+            }
         }
     }
 
-    createTable(x, y, index) {
+    createTable(x, y, index, isPatio = false) {
         const container = this.add.container(x, y);
 
         // Table top
@@ -1159,6 +1299,8 @@ class GameScene extends Phaser.Scene {
                         ownedWallpapers: this.ownedWallpapers,
                         gameTrack: this.gameTrack,
                         hiredWaiters: this.hiredWaiters,
+                        hasPatio: this.hasPatio,
+                        patioTables: this.patioTables,
                         dayEarnings: this.dayEarnings,
                         customersServed: this.customersServed,
                         customersLost: this.customersLost,

@@ -49,13 +49,23 @@ const UNLOCKABLE_MENU = [
     { name: 'Taco', emoji: '🌮', cookTime: 3500, price: 12, color: 0xffaa33, unlockCost: 40 },
 ];
 
-// Additional table positions for purchase
+// Additional indoor table positions for purchase
 const EXTRA_TABLE_POSITIONS = [
-    { x: 700, y: 340 },
     { x: 200, y: 470 },
     { x: 450, y: 470 },
-    { x: 700, y: 470 },
 ];
+
+// Patio table positions (available after buying patio)
+const PATIO_TABLE_POSITIONS = [
+    { x: 730, y: 280 },
+    { x: 730, y: 410 },
+    { x: 840, y: 280 },
+    { x: 840, y: 410 },
+];
+
+// Patio settings
+const PATIO_COST = 60;
+const PATIO_X = 640; // where the patio starts (right wall of indoor)
 
 // Wallpaper options
 const WALLPAPERS = [

@@ -12,6 +12,8 @@ class ShopScene extends Phaser.Scene {
         this.ownedWallpapers = data.ownedWallpapers || [];
         this.gameTrack = data.gameTrack || 'rush';
         this.hiredWaiters = data.hiredWaiters || 0;
+        this.hasPatio = data.hasPatio || false;
+        this.patioTables = data.patioTables || 0;
         this.dayEarnings = data.dayEarnings || 0;
         this.customersServed = data.customersServed || 0;
         this.customersLost = data.customersLost || 0;
@@ -84,6 +86,8 @@ class ShopScene extends Phaser.Scene {
                 ownedWallpapers: [...this.ownedWallpapers],
                 gameTrack: this.gameTrack,
                 hiredWaiters: this.hiredWaiters,
+                hasPatio: this.hasPatio,
+                patioTables: this.patioTables,
             });
         });
 
@@ -116,6 +120,48 @@ class ShopScene extends Phaser.Scene {
             });
         }
         yPos += 45;
+
+        // --- Patio Section ---
+        this.add.text(100, yPos, '☀️ Patio', {
+            fontSize: '18px',
+            fontFamily: "'Comic Sans MS', sans-serif",
+            color: '#ffaa44',
+        });
+        yPos += 30;
+
+        if (!this.hasPatio) {
+            this.createShopItem(100, yPos, `Build Patio ($${PATIO_COST})`, `Outdoor seating area with umbrellas and string lights!`, PATIO_COST, () => {
+                this.hasPatio = true;
+                this.money -= PATIO_COST;
+                this.refreshShop();
+            });
+            yPos += 45;
+        } else {
+            this.add.text(120, yPos + 4, '✅ Patio built!', {
+                fontSize: '13px',
+                fontFamily: "'Comic Sans MS', sans-serif",
+                color: '#888888',
+            });
+            yPos += 28;
+
+            // Patio tables
+            const maxPatioTables = PATIO_TABLE_POSITIONS.length;
+            const patioTableCost = 20 + this.patioTables * 15;
+            if (this.patioTables < maxPatioTables) {
+                this.createShopItem(100, yPos, `Patio Table ($${patioTableCost})`, `☀️ Outdoor table #${this.patioTables + 1} — serve more customers outside!`, patioTableCost, () => {
+                    this.patioTables++;
+                    this.money -= patioTableCost;
+                    this.refreshShop();
+                });
+            } else {
+                this.add.text(120, yPos + 4, '✅ All patio tables placed!', {
+                    fontSize: '13px',
+                    fontFamily: "'Comic Sans MS', sans-serif",
+                    color: '#888888',
+                });
+            }
+            yPos += 45;
+        }
 
         // --- Staff Section ---
         this.add.text(100, yPos, '👥 Staff', {
@@ -324,6 +370,8 @@ class ShopScene extends Phaser.Scene {
             ownedWallpapers: [...this.ownedWallpapers],
             gameTrack: this.gameTrack,
             hiredWaiters: this.hiredWaiters,
+            hasPatio: this.hasPatio,
+            patioTables: this.patioTables,
             dayEarnings: this.dayEarnings,
             customersServed: this.customersServed,
             customersLost: this.customersLost,
