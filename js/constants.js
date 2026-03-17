@@ -96,6 +96,12 @@ const AI_WAITER_COLORS = [
 ];
 const WAITER_HIRE_COSTS = [40, 70, 110];
 
+// Robber settings
+const ROBBER_STEAL_AMOUNT = 5; // money stolen per second while active
+const ROBBER_SPAWN_CHANCE = 0.008; // chance per frame to spawn (when 2+ customers)
+const ROBBER_COOLDOWN = 15000; // ms before another robber can appear
+const ROBBER_HITS_NEEDED = 3; // space bar presses to chase away
+
 // Game settings
 const STARTING_MONEY = 30;
 const ORDER_PATIENCE = 12000; // ms customer waits to have order taken

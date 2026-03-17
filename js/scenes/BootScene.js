@@ -437,5 +437,34 @@ class BootScene extends Phaser.Scene {
             aiGfx.generateTexture(`aiWaiter${i}`, 48, 64);
             aiGfx.destroy();
         }
+
+        // Robber texture — dark chibi character with mask
+        const robGfx = this.add.graphics();
+        this.drawPerson(robGfx, {
+            skinColor: 0xddbb99,
+            hairColor: 0x222222,
+            hairStyle: 'buzz',
+            shirtColor: 0x222222,
+            pantsColor: 0x333333,
+            shoeColor: 0x111111,
+            eyeColor: 0xcc2222,
+            apron: false,
+            smile: false,
+        });
+        // Draw mask over the face
+        const cx = 24;
+        const headY = 16;
+        robGfx.fillStyle(0x222222, 0.85);
+        robGfx.fillRect(cx - 14, headY - 2, 28, 10);
+        // Evil red eye glow through mask
+        robGfx.fillStyle(0xff2222, 0.9);
+        robGfx.fillCircle(cx - 5, headY + 1, 3);
+        robGfx.fillCircle(cx + 5, headY + 1, 3);
+        // White eye glint
+        robGfx.fillStyle(0xffffff, 0.8);
+        robGfx.fillCircle(cx - 4, headY, 1);
+        robGfx.fillCircle(cx + 6, headY, 1);
+        robGfx.generateTexture('robber', 48, 64);
+        robGfx.destroy();
     }
 }

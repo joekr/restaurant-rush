@@ -23,6 +23,11 @@ class GameScene extends Phaser.Scene {
         this.pendingOrders = []; // orders submitted to kitchen
         this.readyOrders = []; // cooked food ready for pickup
         this.dayEnding = false;
+        this.robber = null;
+        this.robberActive = false;
+        this.robberHits = 0;
+        this.robberCooldown = 5000; // initial grace period
+        this.robberStealTimer = 0;
         this.dayEarnings = 0;
         this.customersServed = 0;
         this.customersLost = 0;
@@ -1055,7 +1060,11 @@ class GameScene extends Phaser.Scene {
 
         // Space to interact with nearest object
         this.input.keyboard.on('keydown-SPACE', () => {
-            this.interactWithNearest();
+            if (this.robberActive) {
+                this.hitRobber();
+            } else {
+                this.interactWithNearest();
+            }
         });
 
         // Click to move
@@ -1074,6 +1083,7 @@ class GameScene extends Phaser.Scene {
             this.updateAIWaiters(delta);
             this.updateCustomers(delta);
             this.updateKitchen(delta);
+            this.updateRobber(delta);
         }
         this.updateDayTimer(delta);
         this.updateUI();
@@ -1490,6 +1500,152 @@ class GameScene extends Phaser.Scene {
         });
     }
 
+    // --- Robber System ---
+
+    updateRobber(delta) {
+        // Cooldown timer
+        if (this.robberCooldown > 0) {
+            this.robberCooldown -= delta;
+            return;
+        }
+
+        // If no robber active, check if one should spawn
+        if (!this.robberActive) {
+            // Count seated customers
+            const seatedCount = this.tables.filter(t => t.customer).length;
+            if (seatedCount >= 2 && Math.random() < ROBBER_SPAWN_CHANCE) {
+                this.spawnRobber();
+            }
+            return;
+        }
+
+        // Robber is active — steal money over time
+        this.robberStealTimer += delta;
+        if (this.robberStealTimer >= 1000) {
+            this.robberStealTimer -= 1000;
+            const stolen = Math.min(ROBBER_STEAL_AMOUNT, this.money);
+            if (stolen > 0) {
+                this.money -= stolen;
+                this.showFloatingText(
+                    this.robber.x, this.robber.y - 40,
+                    `-$${stolen}`, '#ff2222'
+                );
+            }
+        }
+
+        // Shake the robber sprite for menacing effect
+        if (this.robber) {
+            this.robber.x = this.robberBaseX + (Math.random() - 0.5) * 3;
+        }
+    }
+
+    spawnRobber() {
+        this.robberActive = true;
+        this.robberHits = 0;
+        this.robberStealTimer = 0;
+
+        // Spawn at the door and run to a random spot in the dining area
+        const targetX = Phaser.Math.Between(100, 500);
+        const targetY = Phaser.Math.Between(280, 480);
+
+        this.robber = this.add.image(this.doorX, this.doorY, 'robber');
+        this.robber.setDepth(18);
+
+        // Run in
+        this.tweens.add({
+            targets: this.robber,
+            x: targetX,
+            y: targetY,
+            duration: 600,
+            ease: 'Power2',
+            onComplete: () => {
+                this.robberBaseX = targetX;
+            },
+        });
+        this.robberBaseX = targetX;
+
+        // Alert!
+        this.showStatusMessage('🚨 ROBBER! Press SPACE 3 times! 🚨');
+
+        // Robber hit counter display
+        this.robberUI = this.add.text(GAME_WIDTH / 2, GAME_HEIGHT / 2 - 60, '', {
+            fontSize: '28px',
+            fontFamily: "'Comic Sans MS', sans-serif",
+            color: '#ff2222',
+            stroke: '#000000',
+            strokeThickness: 5,
+        }).setOrigin(0.5).setDepth(30);
+        this.updateRobberUI();
+
+        // Flash screen red briefly
+        const flash = this.add.rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, GAME_WIDTH, GAME_HEIGHT, 0xff0000, 0.2).setDepth(25);
+        this.tweens.add({
+            targets: flash,
+            alpha: 0,
+            duration: 500,
+            onComplete: () => flash.destroy(),
+        });
+    }
+
+    hitRobber() {
+        if (!this.robberActive || !this.robber) return;
+
+        this.robberHits++;
+
+        // Visual feedback — robber flashes and jumps
+        this.tweens.add({
+            targets: this.robber,
+            alpha: { from: 0.3, to: 1 },
+            y: this.robber.y - 10,
+            duration: 150,
+            yoyo: true,
+        });
+
+        this.showFloatingText(this.robber.x, this.robber.y - 30, '💥', '#ffaa00');
+        this.updateRobberUI();
+
+        if (this.robberHits >= ROBBER_HITS_NEEDED) {
+            this.chaseAwayRobber();
+        }
+    }
+
+    updateRobberUI() {
+        if (!this.robberUI) return;
+        const remaining = ROBBER_HITS_NEEDED - this.robberHits;
+        const hits = '⬛'.repeat(this.robberHits) + '⬜'.repeat(remaining);
+        this.robberUI.setText(`🚨 ${hits} SPACE!`);
+    }
+
+    chaseAwayRobber() {
+        this.robberActive = false;
+        this.robberCooldown = ROBBER_COOLDOWN;
+
+        // Clean up UI
+        if (this.robberUI) {
+            this.robberUI.destroy();
+            this.robberUI = null;
+        }
+
+        this.showStatusMessage('Robber chased away! 🎉');
+        this.showFloatingText(this.robber.x, this.robber.y - 40, '😱 Bye!', '#44cc44');
+
+        // Run away animation
+        this.tweens.add({
+            targets: this.robber,
+            x: this.doorX,
+            y: this.doorY,
+            alpha: 0,
+            duration: 800,
+            ease: 'Power2',
+            onComplete: () => {
+                if (this.robber) {
+                    this.robber.destroy();
+                    this.robber = null;
+                }
+            },
+        });
+    }
+
     // --- Day Timer ---
 
     updateDayTimer(delta) {
@@ -1511,6 +1667,14 @@ class GameScene extends Phaser.Scene {
         if (this.customerSpawnTimer) {
             this.customerSpawnTimer.remove();
             this.customerSpawnTimer = null;
+        }
+
+        // Clean up robber if active
+        if (this.robberActive && this.robber) {
+            this.robberActive = false;
+            this.robber.destroy();
+            this.robber = null;
+            if (this.robberUI) { this.robberUI.destroy(); this.robberUI = null; }
         }
 
         // Show "Day Over!" message
