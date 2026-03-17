@@ -229,8 +229,12 @@ class BootScene extends Phaser.Scene {
                 gfx.fillStyle(color, 1);
                 gfx.beginPath();
                 gfx.moveTo(cx + headR - 1, headY - 3);
-                gfx.bezierCurveTo(cx + headR + 5, headY, cx + headR + 6, headY + 12, cx + headR + 3, headY + 18);
-                gfx.bezierCurveTo(cx + headR + 1, headY + 20, cx + headR - 1, headY + 16, cx + headR, headY + 4);
+                gfx.lineTo(cx + headR + 4, headY);
+                gfx.lineTo(cx + headR + 6, headY + 8);
+                gfx.lineTo(cx + headR + 4, headY + 16);
+                gfx.lineTo(cx + headR + 2, headY + 18);
+                gfx.lineTo(cx + headR, headY + 12);
+                gfx.lineTo(cx + headR, headY + 4);
                 gfx.closePath();
                 gfx.fillPath();
                 gfx.lineStyle(1.5, outline, 0.4);
@@ -292,18 +296,24 @@ class BootScene extends Phaser.Scene {
                 gfx.fillStyle(color, 1);
                 gfx.beginPath();
                 gfx.moveTo(cx - headR - 1, headY - 2);
-                gfx.bezierCurveTo(cx - headR - 3, headY + 5, cx - headR - 2, headY + 18, cx - headR + 1, headY + 22);
+                gfx.lineTo(cx - headR - 3, headY + 5);
+                gfx.lineTo(cx - headR - 2, headY + 18);
+                gfx.lineTo(cx - headR + 1, headY + 22);
                 gfx.lineTo(cx - headR + 3, headY + 20);
-                gfx.bezierCurveTo(cx - headR + 2, headY + 10, cx - headR, headY + 2, cx - headR + 1, headY);
+                gfx.lineTo(cx - headR + 2, headY + 10);
+                gfx.lineTo(cx - headR + 1, headY);
                 gfx.closePath();
                 gfx.fillPath();
                 gfx.strokePath();
                 // Right side
                 gfx.beginPath();
                 gfx.moveTo(cx + headR + 1, headY - 2);
-                gfx.bezierCurveTo(cx + headR + 3, headY + 5, cx + headR + 2, headY + 18, cx + headR - 1, headY + 22);
+                gfx.lineTo(cx + headR + 3, headY + 5);
+                gfx.lineTo(cx + headR + 2, headY + 18);
+                gfx.lineTo(cx + headR - 1, headY + 22);
                 gfx.lineTo(cx + headR - 3, headY + 20);
-                gfx.bezierCurveTo(cx + headR - 2, headY + 10, cx + headR, headY + 2, cx + headR - 1, headY);
+                gfx.lineTo(cx + headR - 2, headY + 10);
+                gfx.lineTo(cx + headR - 1, headY);
                 gfx.closePath();
                 gfx.fillPath();
                 gfx.strokePath();
@@ -393,19 +403,18 @@ class BootScene extends Phaser.Scene {
         tableGfx.fillStyle(0x8b6b4a, 1);
         tableGfx.fillRoundedRect(4, 8, 60, 22, 4);
         // Wood grain highlight
-        gfx = tableGfx;
-        gfx.fillStyle(0x9b7b5a, 0.5);
-        gfx.fillRect(8, 12, 52, 3);
-        gfx.fillRect(8, 18, 52, 2);
+        tableGfx.fillStyle(0x9b7b5a, 0.5);
+        tableGfx.fillRect(8, 12, 52, 3);
+        tableGfx.fillRect(8, 18, 52, 2);
         // Legs
-        gfx.fillStyle(0x6b5040, 1);
-        gfx.fillRect(12, 28, 5, 14);
-        gfx.fillRect(51, 28, 5, 14);
+        tableGfx.fillStyle(0x6b5040, 1);
+        tableGfx.fillRect(12, 28, 5, 14);
+        tableGfx.fillRect(51, 28, 5, 14);
         // Outline
-        gfx.lineStyle(1.5, 0x2a2020, 0.5);
-        gfx.strokeRoundedRect(4, 8, 60, 22, 4);
-        gfx.strokeRect(12, 28, 5, 14);
-        gfx.strokeRect(51, 28, 5, 14);
+        tableGfx.lineStyle(1.5, 0x2a2020, 0.5);
+        tableGfx.strokeRoundedRect(4, 8, 60, 22, 4);
+        tableGfx.strokeRect(12, 28, 5, 14);
+        tableGfx.strokeRect(51, 28, 5, 14);
         tableGfx.generateTexture('table', 68, 48);
         tableGfx.destroy();
 
