@@ -57,28 +57,41 @@ class GameScene extends Phaser.Scene {
         const wp = WALLPAPERS.find(w => w.name === this.wallpaper) || WALLPAPERS[0];
         const wallColor = wp.color;
 
-        // Floor
-        this.add.rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, GAME_WIDTH, GAME_HEIGHT, COLORS.FLOOR);
+        // Entire background is the wallpaper color (walls everywhere)
+        this.add.rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, GAME_WIDTH, GAME_HEIGHT, wallColor);
 
-        // Kitchen area
-        this.add.rectangle(GAME_WIDTH / 2, KITCHEN_Y + KITCHEN_HEIGHT / 2, GAME_WIDTH - 40, KITCHEN_HEIGHT, COLORS.KITCHEN_FLOOR);
+        // Floor (dining area) — inset from walls
+        const wallThickness = 25;
+        const floorTop = COUNTER_Y + 8;
+        const floorHeight = GAME_HEIGHT - floorTop - wallThickness;
+        this.add.rectangle(GAME_WIDTH / 2, floorTop + floorHeight / 2, GAME_WIDTH - wallThickness * 2, floorHeight, COLORS.FLOOR);
 
-        // Kitchen wall (uses wallpaper)
-        this.add.rectangle(GAME_WIDTH / 2, KITCHEN_Y - 5, GAME_WIDTH - 40, 10, wallColor);
+        // Kitchen area floor
+        this.add.rectangle(GAME_WIDTH / 2, KITCHEN_Y + KITCHEN_HEIGHT / 2, GAME_WIDTH - wallThickness * 2, KITCHEN_HEIGHT, COLORS.KITCHEN_FLOOR);
+
+        // Wall trim lines for depth
+        const gfx = this.add.graphics();
+        // Bottom edge of back wall
+        gfx.lineStyle(2, 0x000000, 0.15);
+        gfx.lineBetween(wallThickness, KITCHEN_Y - 2, GAME_WIDTH - wallThickness, KITCHEN_Y - 2);
+        // Top edge of counter
+        gfx.lineStyle(2, 0x000000, 0.1);
+        gfx.lineBetween(wallThickness, COUNTER_Y - 2, GAME_WIDTH - wallThickness, COUNTER_Y - 2);
+        // Inner wall edges
+        gfx.lineStyle(1, 0x000000, 0.08);
+        gfx.lineBetween(wallThickness, floorTop, wallThickness, GAME_HEIGHT - wallThickness);
+        gfx.lineBetween(GAME_WIDTH - wallThickness, floorTop, GAME_WIDTH - wallThickness, GAME_HEIGHT - wallThickness);
+        gfx.lineBetween(wallThickness, GAME_HEIGHT - wallThickness, GAME_WIDTH - wallThickness, GAME_HEIGHT - wallThickness);
 
         // Counter
-        this.add.rectangle(GAME_WIDTH / 2, COUNTER_Y, GAME_WIDTH - 40, 12, COLORS.COUNTER);
-        this.add.rectangle(GAME_WIDTH / 2, COUNTER_Y, GAME_WIDTH - 40, 12, wallColor)
-            .setAlpha(0.3);
-
-        // Side walls (uses wallpaper)
-        this.add.rectangle(20, GAME_HEIGHT / 2, 10, GAME_HEIGHT, wallColor);
-        this.add.rectangle(GAME_WIDTH - 20, GAME_HEIGHT / 2, 10, GAME_HEIGHT, wallColor);
+        this.add.rectangle(GAME_WIDTH / 2, COUNTER_Y, GAME_WIDTH - wallThickness * 2, 12, COLORS.COUNTER);
+        // Subtle counter shadow
+        this.add.rectangle(GAME_WIDTH / 2, COUNTER_Y + 6, GAME_WIDTH - wallThickness * 2, 4, 0x000000).setAlpha(0.08);
 
         // Door
         this.doorX = GAME_WIDTH - 60;
-        this.doorY = GAME_HEIGHT - 30;
-        this.add.rectangle(this.doorX, this.doorY, 60, 20, COLORS.DOOR);
+        this.doorY = GAME_HEIGHT - wallThickness;
+        this.add.rectangle(this.doorX, this.doorY, 60, wallThickness, COLORS.DOOR);
         this.add.text(this.doorX, this.doorY, '🚪', { fontSize: '16px' }).setOrigin(0.5);
 
         // Kitchen label
