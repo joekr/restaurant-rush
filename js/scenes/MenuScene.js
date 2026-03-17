@@ -13,27 +13,41 @@ class MenuScene extends Phaser.Scene {
         // Stop any music from previous game
         musicManager.stop();
 
-        // Background — soft pastel gradient layers
-        this.add.rectangle(cx, cy, GAME_WIDTH, GAME_HEIGHT, 0xf3e5f5);
-        this.add.rectangle(cx, cy - 80, GAME_WIDTH, 300, 0xede7f6, 0.6);
-        this.add.rectangle(cx, cy + 150, GAME_WIDTH, 200, 0xfce4ec, 0.4);
+        // Background — orange
+        this.add.rectangle(cx, cy, GAME_WIDTH, GAME_HEIGHT, 0xff8c00);
+        // Slightly darker orange gradient at edges
+        this.add.rectangle(cx, 0, GAME_WIDTH, 80, 0xe67600, 0.4);
+        this.add.rectangle(cx, GAME_HEIGHT, GAME_WIDTH, 80, 0xe67600, 0.4);
 
-        // Scattered cute decorations (stars, hearts, sparkles)
-        const decoGfx = this.add.graphics();
-        this.drawAnimeSparkle(decoGfx, 120, 140, 8, 0xffd740);
-        this.drawAnimeSparkle(decoGfx, 780, 100, 6, 0xff80ab);
-        this.drawAnimeSparkle(decoGfx, 100, 400, 5, 0xb388ff);
-        this.drawAnimeSparkle(decoGfx, 800, 420, 7, 0xffd740);
-        this.drawAnimeSparkle(decoGfx, 150, 530, 4, 0x80d8ff);
-        this.drawAnimeSparkle(decoGfx, 760, 530, 5, 0xff80ab);
-        // Hearts
-        this.drawAnimeHeart(decoGfx, 90, 280, 10, 0xff80ab);
-        this.drawAnimeHeart(decoGfx, 810, 300, 8, 0xce93d8);
-        // Stars
-        this.drawAnimeStar(decoGfx, 180, 180, 12, 0xffd740);
-        this.drawAnimeStar(decoGfx, 720, 160, 10, 0xffd740);
-        this.drawAnimeStar(decoGfx, 130, 480, 8, 0xfff176);
-        this.drawAnimeStar(decoGfx, 770, 480, 9, 0xfff176);
+        // Pizza everywhere!
+        const pizzaPositions = [
+            { x: 80, y: 80, s: '32px', r: -15 },
+            { x: 200, y: 150, s: '24px', r: 10 },
+            { x: 750, y: 70, s: '30px', r: 20 },
+            { x: 830, y: 160, s: '22px', r: -5 },
+            { x: 60, y: 300, s: '28px', r: 25 },
+            { x: 140, y: 450, s: '20px', r: -20 },
+            { x: 820, y: 320, s: '26px', r: 15 },
+            { x: 760, y: 470, s: '24px', r: -10 },
+            { x: 100, y: 550, s: '22px', r: 30 },
+            { x: 800, y: 550, s: '20px', r: -25 },
+            { x: 300, y: 50, s: '18px', r: 5 },
+            { x: 600, y: 40, s: '20px', r: -8 },
+            { x: 50, y: 190, s: '18px', r: 12 },
+            { x: 850, y: 240, s: '16px', r: -18 },
+            { x: 170, y: 350, s: '26px', r: -12 },
+            { x: 730, y: 380, s: '22px', r: 22 },
+            { x: 90, y: 480, s: '16px', r: 8 },
+            { x: 810, y: 500, s: '18px', r: -15 },
+            { x: 400, y: 560, s: '20px', r: 14 },
+            { x: 500, y: 30, s: '16px', r: -6 },
+        ];
+        for (const p of pizzaPositions) {
+            this.add.text(p.x, p.y, '🍕', { fontSize: p.s }).setOrigin(0.5).setAngle(p.r).setAlpha(0.7);
+        }
+
+        // Dark overlay behind content area for readability
+        this.add.rectangle(cx, cy, 600, 520, 0x000000, 0.25).setOrigin(0.5);
 
         // Title — bright and fun
         const title = this.add.text(cx, 70, 'Restaurant Rush!', {
