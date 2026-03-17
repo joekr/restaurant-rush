@@ -7,23 +7,10 @@ class MenuScene extends Phaser.Scene {
         const cx = GAME_WIDTH / 2;
         const cy = GAME_HEIGHT / 2;
 
-        this.selectedMenuTrack = 'happy';
         this.selectedGameTrack = 'rush';
-        this.audioStarted = false;
 
-        // Start menu music on first click (browser requires user interaction for audio)
-        this.input.once('pointerdown', () => {
-            if (!this.audioStarted) {
-                this.audioStarted = true;
-                musicManager.playTrack(this.selectedMenuTrack);
-            }
-        });
-
-        // If returning from game, music context already exists
-        if (musicManager.ctx) {
-            this.audioStarted = true;
-            musicManager.playTrack(this.selectedMenuTrack);
-        }
+        // Stop any music from previous game
+        musicManager.stop();
 
         // Background - warm pizza-colored base
         this.add.rectangle(cx, cy, GAME_WIDTH, GAME_HEIGHT, 0xd48b2a);
@@ -75,69 +62,29 @@ class MenuScene extends Phaser.Scene {
             });
         });
 
-        // --- Music Selection ---
+        // --- Game Music Selection ---
         const musicY = 230;
 
-        // Menu music picker
-        this.add.text(cx - 210, musicY, '🎵 Menu Music:', {
-            fontSize: '14px',
+        this.add.text(cx, musicY, '🎵 Choose Game Music:', {
+            fontSize: '16px',
             fontFamily: "'Comic Sans MS', sans-serif",
             color: '#ffdd44',
             stroke: '#000000',
             strokeThickness: 2,
-        });
-
-        this.menuTrackButtons = [];
-        MENU_MUSIC_OPTIONS.forEach((key, i) => {
-            const track = MUSIC_TRACKS[key];
-            const y = musicY + 24 + i * 28;
-            const isActive = key === this.selectedMenuTrack;
-
-            const bg = this.add.rectangle(cx - 120, y, 230, 24, isActive ? 0x224422 : 0x222222, 0.85)
-                .setStrokeStyle(isActive ? 2 : 1, isActive ? 0x44cc44 : 0x555555)
-                .setInteractive({ useHandCursor: true });
-
-            const label = this.add.text(cx - 120, y, `${track.name}${isActive ? ' ✅' : ''}`, {
-                fontSize: '13px',
-                fontFamily: "'Comic Sans MS', sans-serif",
-                color: isActive ? '#44cc44' : '#cccccc',
-            }).setOrigin(0.5);
-
-            bg.on('pointerdown', () => {
-                this.selectedMenuTrack = key;
-                if (this.audioStarted) {
-                    musicManager.playTrack(key);
-                }
-                this.refreshMusicButtons();
-            });
-
-            bg.on('pointerover', () => { if (key !== this.selectedMenuTrack) bg.setFillStyle(0x333333); });
-            bg.on('pointerout', () => { if (key !== this.selectedMenuTrack) bg.setFillStyle(0x222222); });
-
-            this.menuTrackButtons.push({ key, bg, label });
-        });
-
-        // Game music picker
-        this.add.text(cx + 120, musicY, '🎮 Game Music:', {
-            fontSize: '14px',
-            fontFamily: "'Comic Sans MS', sans-serif",
-            color: '#ffdd44',
-            stroke: '#000000',
-            strokeThickness: 2,
-        });
+        }).setOrigin(0.5);
 
         this.gameTrackButtons = [];
         GAME_MUSIC_OPTIONS.forEach((key, i) => {
             const track = MUSIC_TRACKS[key];
-            const y = musicY + 24 + i * 28;
+            const y = musicY + 28 + i * 30;
             const isActive = key === this.selectedGameTrack;
 
-            const bg = this.add.rectangle(cx + 210, y, 230, 24, isActive ? 0x222244 : 0x222222, 0.85)
+            const bg = this.add.rectangle(cx, y, 280, 26, isActive ? 0x222244 : 0x222222, 0.85)
                 .setStrokeStyle(isActive ? 2 : 1, isActive ? 0x4488cc : 0x555555)
                 .setInteractive({ useHandCursor: true });
 
-            const label = this.add.text(cx + 210, y, `${track.name}${isActive ? ' ✅' : ''}`, {
-                fontSize: '13px',
+            const label = this.add.text(cx, y, `${track.name}${isActive ? ' ✅' : ''}`, {
+                fontSize: '14px',
                 fontFamily: "'Comic Sans MS', sans-serif",
                 color: isActive ? '#88bbff' : '#cccccc',
             }).setOrigin(0.5);
@@ -145,16 +92,16 @@ class MenuScene extends Phaser.Scene {
             // Preview on click
             bg.on('pointerdown', () => {
                 this.selectedGameTrack = key;
-                if (this.audioStarted) {
-                    musicManager.playTrack(key);
-                    // Switch back to menu music after 4 seconds preview
-                    this.previewTimer && clearTimeout(this.previewTimer);
-                    this.previewTimer = setTimeout(() => {
-                        if (this.scene.isActive()) {
-                            musicManager.playTrack(this.selectedMenuTrack);
-                        }
-                    }, 4000);
-                }
+                musicManager.init();
+                musicManager.resume();
+                musicManager.playTrack(key);
+                // Stop preview after 4 seconds
+                this.previewTimer && clearTimeout(this.previewTimer);
+                this.previewTimer = setTimeout(() => {
+                    if (this.scene.isActive()) {
+                        musicManager.stop();
+                    }
+                }, 4000);
                 this.refreshMusicButtons();
             });
 
@@ -164,14 +111,14 @@ class MenuScene extends Phaser.Scene {
             this.gameTrackButtons.push({ key, bg, label });
         });
 
-        this.add.text(cx + 210, musicY + 24 + GAME_MUSIC_OPTIONS.length * 28 + 5, '(click to preview)', {
-            fontSize: '10px',
+        this.add.text(cx, musicY + 28 + GAME_MUSIC_OPTIONS.length * 30 + 8, '(click to preview)', {
+            fontSize: '11px',
             fontFamily: "'Comic Sans MS', sans-serif",
             color: '#666666',
         }).setOrigin(0.5);
 
         // Instructions
-        const instrY = 420;
+        const instrY = 440;
         const instructions = [
             '🏃 Arrow keys or WASD to move',
             '🖱️ Click on tables and counter to interact',
@@ -196,24 +143,9 @@ class MenuScene extends Phaser.Scene {
             const on = musicManager.toggleMute();
             muteText.setText(on ? '🔊' : '🔇');
         });
-
-        // Click anywhere hint for audio
-        this.add.text(cx, GAME_HEIGHT - 15, '🎵 Click anywhere to start music', {
-            fontSize: '12px',
-            fontFamily: "'Comic Sans MS', sans-serif",
-            color: '#666666',
-        }).setOrigin(0.5);
     }
 
     refreshMusicButtons() {
-        for (const btn of this.menuTrackButtons) {
-            const isActive = btn.key === this.selectedMenuTrack;
-            btn.bg.setFillStyle(isActive ? 0x224422 : 0x222222);
-            btn.bg.setStrokeStyle(isActive ? 2 : 1, isActive ? 0x44cc44 : 0x555555);
-            btn.label.setText(`${MUSIC_TRACKS[btn.key].name}${isActive ? ' ✅' : ''}`);
-            btn.label.setColor(isActive ? '#44cc44' : '#cccccc');
-        }
-
         for (const btn of this.gameTrackButtons) {
             const isActive = btn.key === this.selectedGameTrack;
             btn.bg.setFillStyle(isActive ? 0x222244 : 0x222222);

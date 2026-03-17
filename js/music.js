@@ -332,9 +332,8 @@ const MUSIC_TRACKS = {
     },
 };
 
-// Track keys for easy iteration
-const MENU_MUSIC_OPTIONS = ['happy', 'chill', 'funky', 'tropical', 'arcade'];
-const GAME_MUSIC_OPTIONS = ['rush', 'happy', 'funky', 'tropical', 'arcade'];
+// Track keys for the game music picker
+const GAME_MUSIC_OPTIONS = ['rush', 'happy', 'chill', 'funky', 'tropical', 'arcade'];
 
 // Global music manager
 const musicManager = new MusicManager();
