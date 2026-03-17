@@ -43,6 +43,7 @@ class GameScene extends Phaser.Scene {
 
         this.drawRestaurant();
         this.drawDecorations();
+        this.drawFurniture();
         this.createTables();
         this.createKitchen();
         this.createPlayer();
@@ -642,6 +643,35 @@ class GameScene extends Phaser.Scene {
                 fontFamily: "'Comic Sans MS', sans-serif",
                 color: '#888888',
             }).setOrigin(0.5).setDepth(2);
+        }
+    }
+
+    drawFurniture() {
+        const placed = { kitchen: 0, counter: 0, dining: 0 };
+
+        for (const furName of this.ownedFurniture) {
+            const fur = FURNITURE_ITEMS.find(f => f.name === furName);
+            if (!fur) continue;
+
+            const positions = FURNITURE_POSITIONS[fur.spot];
+            const idx = placed[fur.spot];
+            if (!positions || idx >= positions.length) continue;
+
+            const pos = positions[idx];
+            placed[fur.spot]++;
+
+            const size = fur.spot === 'kitchen' ? '18px' : '22px';
+            const depth = fur.spot === 'kitchen' ? 1 : 3;
+
+            this.add.text(pos.x, pos.y, fur.emoji, {
+                fontSize: size,
+            }).setOrigin(0.5).setDepth(depth);
+
+            this.add.text(pos.x, pos.y + 14, fur.name, {
+                fontSize: '7px',
+                fontFamily: "'Comic Sans MS', sans-serif",
+                color: '#777777',
+            }).setOrigin(0.5).setDepth(depth);
         }
     }
 

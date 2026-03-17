@@ -105,26 +105,42 @@ const DECORATION_ITEMS = [
 // Furniture store items
 const FURNITURE_ITEMS = [
     // Seating
-    { name: 'Booth Seat', emoji: '🛋️', desc: '+1 table capacity', cost: 35, category: 'Seating' },
-    { name: 'Bar Stool', emoji: '🪑', desc: 'Counter seating', cost: 20, category: 'Seating' },
-    { name: 'High Chair', emoji: '🍼', desc: 'For little customers', cost: 15, category: 'Seating' },
-    { name: 'Outdoor Bench', emoji: '💺', desc: 'Patio bench seat', cost: 25, category: 'Seating' },
+    { name: 'Booth Seat', emoji: '🛋️', desc: '+1 table capacity', cost: 35, category: 'Seating', spot: 'dining' },
+    { name: 'Bar Stool', emoji: '🪑', desc: 'Counter seating', cost: 20, category: 'Seating', spot: 'counter' },
+    { name: 'High Chair', emoji: '🍼', desc: 'For little customers', cost: 15, category: 'Seating', spot: 'dining' },
+    { name: 'Outdoor Bench', emoji: '💺', desc: 'Patio bench seat', cost: 25, category: 'Seating', spot: 'dining' },
     // Kitchen
-    { name: 'Extra Oven', emoji: '🔥', desc: 'Cook 20% faster', cost: 60, category: 'Kitchen' },
-    { name: 'Blender', emoji: '🥤', desc: 'Make smoothies', cost: 30, category: 'Kitchen' },
-    { name: 'Coffee Machine', emoji: '☕', desc: 'Serve coffee drinks', cost: 40, category: 'Kitchen' },
-    { name: 'Deep Fryer', emoji: '🍳', desc: 'Fry food faster', cost: 45, category: 'Kitchen' },
+    { name: 'Extra Oven', emoji: '🔥', desc: 'Cook 20% faster', cost: 60, category: 'Kitchen', spot: 'kitchen' },
+    { name: 'Blender', emoji: '🥤', desc: 'Make smoothies', cost: 30, category: 'Kitchen', spot: 'kitchen' },
+    { name: 'Coffee Machine', emoji: '☕', desc: 'Serve coffee drinks', cost: 40, category: 'Kitchen', spot: 'kitchen' },
+    { name: 'Deep Fryer', emoji: '🍳', desc: 'Fry food faster', cost: 45, category: 'Kitchen', spot: 'kitchen' },
     // Storage
-    { name: 'Wine Rack', emoji: '🍷', desc: 'Display wine bottles', cost: 35, category: 'Storage' },
-    { name: 'Spice Rack', emoji: '🧂', desc: 'More seasoning options', cost: 18, category: 'Storage' },
-    { name: 'Display Case', emoji: '🧁', desc: 'Show off desserts', cost: 40, category: 'Storage' },
-    { name: 'Freezer', emoji: '🧊', desc: 'Keep ingredients fresh', cost: 50, category: 'Storage' },
+    { name: 'Wine Rack', emoji: '🍷', desc: 'Display wine bottles', cost: 35, category: 'Storage', spot: 'counter' },
+    { name: 'Spice Rack', emoji: '🧂', desc: 'More seasoning options', cost: 18, category: 'Storage', spot: 'counter' },
+    { name: 'Display Case', emoji: '🧁', desc: 'Show off desserts', cost: 40, category: 'Storage', spot: 'counter' },
+    { name: 'Freezer', emoji: '🧊', desc: 'Keep ingredients fresh', cost: 50, category: 'Storage', spot: 'kitchen' },
     // Upgrades
-    { name: 'Cash Register', emoji: '💰', desc: '+10% tip bonus', cost: 55, category: 'Upgrades' },
-    { name: 'POS System', emoji: '💳', desc: 'Faster ordering', cost: 65, category: 'Upgrades' },
-    { name: 'Sound System', emoji: '🔊', desc: 'Music keeps customers happy', cost: 45, category: 'Upgrades' },
-    { name: 'Air Conditioner', emoji: '❄️', desc: 'Customers stay longer', cost: 50, category: 'Upgrades' },
+    { name: 'Cash Register', emoji: '💰', desc: '+10% tip bonus', cost: 55, category: 'Upgrades', spot: 'counter' },
+    { name: 'POS System', emoji: '💳', desc: 'Faster ordering', cost: 65, category: 'Upgrades', spot: 'counter' },
+    { name: 'Sound System', emoji: '🔊', desc: 'Music keeps customers happy', cost: 45, category: 'Upgrades', spot: 'dining' },
+    { name: 'Air Conditioner', emoji: '❄️', desc: 'Customers stay longer', cost: 50, category: 'Upgrades', spot: 'dining' },
 ];
+
+// Furniture placement positions
+const FURNITURE_POSITIONS = {
+    kitchen: [
+        { x: 180, y: 100 }, { x: 250, y: 100 }, { x: 320, y: 100 },
+        { x: 390, y: 100 }, { x: 460, y: 100 },
+    ],
+    counter: [
+        { x: 100, y: 185 }, { x: 200, y: 185 }, { x: 300, y: 185 },
+        { x: 400, y: 185 }, { x: 500, y: 185 }, { x: 550, y: 185 },
+    ],
+    dining: [
+        { x: 340, y: 280 }, { x: 340, y: 400 }, { x: 340, y: 500 },
+        { x: 500, y: 280 }, { x: 500, y: 500 },
+    ],
+};
 
 // Decoration placement positions in the restaurant
 const DECO_POSITIONS = {
