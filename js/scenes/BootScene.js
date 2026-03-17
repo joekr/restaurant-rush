@@ -4,34 +4,190 @@ class BootScene extends Phaser.Scene {
     }
 
     create() {
-        // Generate all game textures programmatically
         this.createTextures();
         this.scene.start('MenuScene');
     }
 
+    // Helper: draw a cartoony person
+    drawPerson(gfx, opts) {
+        const cx = 24; // center x
+        const w = 48;
+        const h = 64;
+
+        // Shadow under feet
+        gfx.fillStyle(0x000000, 0.15);
+        gfx.fillEllipse(cx, 60, 24, 6);
+
+        // Legs (rounded)
+        gfx.fillStyle(opts.pantsColor, 1);
+        gfx.fillRoundedRect(cx - 11, 44, 9, 16, 3); // left leg
+        gfx.fillRoundedRect(cx + 2, 44, 9, 16, 3);  // right leg
+
+        // Shoes
+        gfx.fillStyle(opts.shoeColor || 0x333333, 1);
+        gfx.fillRoundedRect(cx - 12, 55, 11, 6, 2);
+        gfx.fillRoundedRect(cx + 1, 55, 11, 6, 2);
+
+        // Body (round torso)
+        gfx.fillStyle(opts.shirtColor, 1);
+        gfx.fillRoundedRect(cx - 13, 28, 26, 20, 8);
+
+        // Apron (if waiter)
+        if (opts.apron) {
+            gfx.fillStyle(opts.apronColor || 0xffffff, 1);
+            gfx.fillRoundedRect(cx - 10, 30, 20, 16, 4);
+            // Apron strings
+            gfx.lineStyle(1, opts.apronColor || 0xffffff, 0.7);
+            gfx.lineBetween(cx - 10, 32, cx - 13, 28);
+            gfx.lineBetween(cx + 10, 32, cx + 13, 28);
+        }
+
+        // Arms (little round nubs)
+        gfx.fillStyle(opts.skinColor, 1);
+        gfx.fillCircle(cx - 15, 36, 5); // left arm
+        gfx.fillCircle(cx + 15, 36, 5); // right arm
+
+        // Neck
+        gfx.fillStyle(opts.skinColor, 1);
+        gfx.fillRect(cx - 4, 20, 8, 10);
+
+        // Head (big round head!)
+        gfx.fillStyle(opts.skinColor, 1);
+        gfx.fillCircle(cx, 14, 14);
+
+        // Outline for head
+        gfx.lineStyle(1.5, 0x000000, 0.2);
+        gfx.strokeCircle(cx, 14, 14);
+
+        // Eyes
+        gfx.fillStyle(0xffffff, 1);
+        gfx.fillCircle(cx - 5, 12, 4); // left eye white
+        gfx.fillCircle(cx + 5, 12, 4); // right eye white
+        gfx.fillStyle(opts.eyeColor || 0x222222, 1);
+        gfx.fillCircle(cx - 4, 12, 2.5); // left pupil
+        gfx.fillCircle(cx + 6, 12, 2.5); // right pupil
+        // Eye shine
+        gfx.fillStyle(0xffffff, 0.8);
+        gfx.fillCircle(cx - 3, 11, 1);
+        gfx.fillCircle(cx + 7, 11, 1);
+
+        // Mouth
+        gfx.lineStyle(1.5, 0x000000, 0.5);
+        if (opts.smile) {
+            // Happy smile arc
+            gfx.beginPath();
+            gfx.arc(cx, 17, 5, 0.2, Math.PI - 0.2, false);
+            gfx.strokePath();
+        } else {
+            // Neutral small line
+            gfx.lineBetween(cx - 3, 19, cx + 3, 19);
+        }
+
+        // Blush cheeks
+        gfx.fillStyle(0xff8888, 0.25);
+        gfx.fillCircle(cx - 9, 17, 3);
+        gfx.fillCircle(cx + 9, 17, 3);
+
+        // Hair
+        this.drawHair(gfx, cx, opts.hairStyle, opts.hairColor);
+    }
+
+    drawHair(gfx, cx, style, color) {
+        gfx.fillStyle(color, 1);
+
+        switch (style) {
+            case 'neat':
+                // Short neat hair on top
+                gfx.fillRoundedRect(cx - 14, 1, 28, 14, { tl: 12, tr: 12, bl: 0, br: 0 });
+                // Side part line
+                gfx.lineStyle(1, 0x000000, 0.15);
+                gfx.lineBetween(cx - 4, 2, cx - 6, 10);
+                break;
+
+            case 'curly':
+                // Big curly poof
+                for (let i = 0; i < 7; i++) {
+                    const angle = (i / 7) * Math.PI + 0.1;
+                    const bx = cx + Math.cos(angle) * 12;
+                    const by = 8 - Math.sin(angle) * 10;
+                    gfx.fillCircle(bx, by, 6);
+                }
+                break;
+
+            case 'spiky':
+                // Spiky fun hair
+                gfx.fillTriangle(cx - 12, 8, cx - 8, -6, cx - 2, 6);
+                gfx.fillTriangle(cx - 4, 6, cx, -8, cx + 4, 4);
+                gfx.fillTriangle(cx + 2, 6, cx + 8, -5, cx + 12, 8);
+                gfx.fillRoundedRect(cx - 13, 4, 26, 10, 4);
+                break;
+
+            case 'ponytail':
+                // Hair on top + ponytail
+                gfx.fillRoundedRect(cx - 13, 1, 26, 12, { tl: 10, tr: 10, bl: 0, br: 0 });
+                // Ponytail hanging down
+                gfx.fillRoundedRect(cx + 10, 4, 8, 18, 4);
+                gfx.fillCircle(cx + 14, 22, 4);
+                break;
+
+            case 'bun':
+                // Hair on top + bun
+                gfx.fillRoundedRect(cx - 13, 1, 26, 12, { tl: 10, tr: 10, bl: 0, br: 0 });
+                gfx.fillCircle(cx, -2, 7);
+                break;
+
+            case 'mohawk':
+                // Tall mohawk strip
+                gfx.fillRoundedRect(cx - 4, -8, 8, 16, 3);
+                gfx.fillRoundedRect(cx - 12, 4, 24, 8, 4);
+                break;
+
+            case 'long':
+                // Long flowing hair
+                gfx.fillRoundedRect(cx - 14, 1, 28, 12, { tl: 12, tr: 12, bl: 0, br: 0 });
+                gfx.fillRoundedRect(cx - 16, 6, 8, 26, 3);
+                gfx.fillRoundedRect(cx + 8, 6, 8, 26, 3);
+                break;
+
+            case 'buzz':
+                // Very short buzz cut
+                gfx.fillRoundedRect(cx - 13, 2, 26, 10, { tl: 10, tr: 10, bl: 2, br: 2 });
+                break;
+        }
+    }
+
     createTextures() {
-        // Player (waiter) - simple character with apron
+        // Player (waiter) - blue theme, neat hair, big smile
         const playerGfx = this.add.graphics();
-        playerGfx.fillStyle(COLORS.PLAYER, 1);
-        playerGfx.fillCircle(16, 12, 10); // head
-        playerGfx.fillStyle(COLORS.PLAYER_APRON, 1);
-        playerGfx.fillRect(8, 20, 16, 16); // apron body
-        playerGfx.fillStyle(COLORS.PLAYER, 1);
-        playerGfx.fillRect(6, 36, 6, 8); // left leg
-        playerGfx.fillRect(20, 36, 6, 8); // right leg
-        playerGfx.generateTexture('player', 32, 48);
+        this.drawPerson(playerGfx, {
+            skinColor: 0xffcc99,
+            hairColor: 0x553311,
+            hairStyle: 'neat',
+            shirtColor: 0x3366cc,
+            pantsColor: 0x2244aa,
+            shoeColor: 0x222222,
+            eyeColor: 0x2244aa,
+            apron: true,
+            apronColor: 0xffffff,
+            smile: true,
+        });
+        playerGfx.generateTexture('player', 48, 64);
         playerGfx.destroy();
 
-        // Customer - simple person shape
+        // Customer - purple shirt, curly hair
         const custGfx = this.add.graphics();
-        custGfx.fillStyle(0xee8866, 1);
-        custGfx.fillCircle(16, 12, 10); // head
-        custGfx.fillStyle(0x6644aa, 1);
-        custGfx.fillRect(8, 20, 16, 16); // shirt
-        custGfx.fillStyle(0x444488, 1);
-        custGfx.fillRect(6, 36, 6, 8); // left leg
-        custGfx.fillRect(20, 36, 6, 8); // right leg
-        custGfx.generateTexture('customer', 32, 48);
+        this.drawPerson(custGfx, {
+            skinColor: 0xee9966,
+            hairColor: 0x442200,
+            hairStyle: 'curly',
+            shirtColor: 0x6644aa,
+            pantsColor: 0x444488,
+            shoeColor: 0x443322,
+            eyeColor: 0x443322,
+            apron: false,
+            smile: false,
+        });
+        custGfx.generateTexture('customer', 48, 64);
         custGfx.destroy();
 
         // Table
@@ -67,24 +223,55 @@ class BootScene extends Phaser.Scene {
         bubbleGfx.fillRoundedRect(0, 0, 40, 36, 8);
         bubbleGfx.lineStyle(2, 0x333333, 1);
         bubbleGfx.strokeRoundedRect(0, 0, 40, 36, 8);
-        // Little triangle pointer
         bubbleGfx.fillStyle(0xffffff, 1);
         bubbleGfx.fillTriangle(12, 36, 20, 36, 10, 44);
         bubbleGfx.generateTexture('bubble', 40, 48);
         bubbleGfx.destroy();
 
-        // AI Waiter textures
-        for (let i = 0; i < AI_WAITER_COLORS.length; i++) {
-            const c = AI_WAITER_COLORS[i];
+        // AI Waiter textures — each has unique look
+        const aiWaiterStyles = [
+            { // Red waiter
+                skinColor: 0xddaa77,
+                hairColor: 0xcc3322,
+                hairStyle: 'spiky',
+                shirtColor: 0xee6644,
+                pantsColor: 0xaa4433,
+                shoeColor: 0x332222,
+                eyeColor: 0x443322,
+                apron: true,
+                apronColor: 0xffddbb,
+                smile: true,
+            },
+            { // Green waiter
+                skinColor: 0xbb8855,
+                hairColor: 0x111111,
+                hairStyle: 'bun',
+                shirtColor: 0x44bb66,
+                pantsColor: 0x338855,
+                shoeColor: 0x222222,
+                eyeColor: 0x224422,
+                apron: true,
+                apronColor: 0xccffdd,
+                smile: true,
+            },
+            { // Purple waiter
+                skinColor: 0xffddbb,
+                hairColor: 0x664488,
+                hairStyle: 'ponytail',
+                shirtColor: 0xcc44cc,
+                pantsColor: 0x883388,
+                shoeColor: 0x332233,
+                eyeColor: 0x663366,
+                apron: true,
+                apronColor: 0xffccff,
+                smile: true,
+            },
+        ];
+
+        for (let i = 0; i < aiWaiterStyles.length; i++) {
             const aiGfx = this.add.graphics();
-            aiGfx.fillStyle(c.body, 1);
-            aiGfx.fillCircle(16, 12, 10); // head
-            aiGfx.fillStyle(c.apron, 1);
-            aiGfx.fillRect(8, 20, 16, 16); // apron body
-            aiGfx.fillStyle(c.body, 1);
-            aiGfx.fillRect(6, 36, 6, 8); // left leg
-            aiGfx.fillRect(20, 36, 6, 8); // right leg
-            aiGfx.generateTexture(`aiWaiter${i}`, 32, 48);
+            this.drawPerson(aiGfx, aiWaiterStyles[i]);
+            aiGfx.generateTexture(`aiWaiter${i}`, 48, 64);
             aiGfx.destroy();
         }
     }
