@@ -15,6 +15,7 @@ class ShopScene extends Phaser.Scene {
         this.hiredWaiters = data.hiredWaiters || 0;
         this.hiredSecurity = data.hiredSecurity || 0;
         this.ownedDecorations = data.ownedDecorations || [];
+        this.ownedFurniture = data.ownedFurniture || [];
         this.hasPatio = data.hasPatio || false;
         this.patioTables = data.patioTables || 0;
         this.dayEarnings = data.dayEarnings || 0;
@@ -92,6 +93,7 @@ class ShopScene extends Phaser.Scene {
                 hiredWaiters: this.hiredWaiters,
                 hiredSecurity: this.hiredSecurity,
                 ownedDecorations: [...this.ownedDecorations],
+                ownedFurniture: [...this.ownedFurniture],
                 hasPatio: this.hasPatio,
                 patioTables: this.patioTables,
             });
@@ -416,6 +418,7 @@ class ShopScene extends Phaser.Scene {
             hiredWaiters: this.hiredWaiters,
                 hiredSecurity: this.hiredSecurity,
                 ownedDecorations: [...this.ownedDecorations],
+                ownedFurniture: [...this.ownedFurniture],
             hasPatio: this.hasPatio,
             patioTables: this.patioTables,
             dayEarnings: this.dayEarnings,

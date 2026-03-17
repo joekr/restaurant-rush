@@ -15,6 +15,7 @@ class GameScene extends Phaser.Scene {
         this.character = data.character || 'boy';
         this.hiredSecurity = data.hiredSecurity || 0;
         this.ownedDecorations = data.ownedDecorations || [];
+        this.ownedFurniture = data.ownedFurniture || [];
         this.hasPatio = data.hasPatio || false;
         this.patioTables = data.patioTables || 0;
         this.dayTimer = 0;
@@ -1033,6 +1034,22 @@ class GameScene extends Phaser.Scene {
             strokeThickness: 3,
         }).setDepth(21);
 
+        // Furniture store button (top left, after money)
+        const furnitureBtn = this.add.rectangle(165, 25, 100, 30, 0xff8c00, 0.9)
+            .setInteractive({ useHandCursor: true })
+            .setStrokeStyle(2, 0xe65100)
+            .setDepth(21);
+        this.add.text(165, 25, '🪑 Furniture', {
+            fontSize: '12px',
+            fontFamily: "'Comic Sans MS', sans-serif",
+            color: '#ffffff',
+            fontStyle: 'bold',
+        }).setOrigin(0.5).setDepth(22);
+
+        furnitureBtn.on('pointerover', () => furnitureBtn.setFillStyle(0xffa726));
+        furnitureBtn.on('pointerout', () => furnitureBtn.setFillStyle(0xff8c00, 0.9));
+        furnitureBtn.on('pointerdown', () => this.goToFurniture());
+
         // Day display
         this.dayText = this.add.text(GAME_WIDTH / 2, 15, '', {
             fontSize: '18px',
@@ -1787,6 +1804,25 @@ class GameScene extends Phaser.Scene {
         });
     }
 
+    goToFurniture() {
+        this.scene.start('FurnitureScene', {
+            money: this.money,
+            day: this.day,
+            ownedTables: this.ownedTables,
+            unlockedFood: [...this.unlockedFood],
+            wallpaper: this.wallpaper,
+            ownedWallpapers: this.ownedWallpapers,
+            gameTrack: this.gameTrack,
+            character: this.character,
+            hiredWaiters: this.hiredWaiters,
+            hiredSecurity: this.hiredSecurity,
+            ownedDecorations: [...this.ownedDecorations],
+            ownedFurniture: [...this.ownedFurniture],
+            hasPatio: this.hasPatio,
+            patioTables: this.patioTables,
+        });
+    }
+
     goToGrocery() {
         // Pause the game and go to grocery store
         this.scene.start('GroceryScene', {
@@ -1826,6 +1862,7 @@ class GameScene extends Phaser.Scene {
                 hiredWaiters: this.hiredWaiters,
                 hiredSecurity: this.hiredSecurity,
                 ownedDecorations: [...this.ownedDecorations],
+                ownedFurniture: [...this.ownedFurniture],
                 hasPatio: this.hasPatio,
                 patioTables: this.patioTables,
                 dayEarnings: this.dayEarnings,

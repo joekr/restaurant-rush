@@ -102,6 +102,30 @@ const DECORATION_ITEMS = [
     { name: 'Gold Trophy', emoji: '🏆', desc: 'Best Restaurant award', cost: 60, category: 'Fancy', spot: 'wall' },
 ];
 
+// Furniture store items
+const FURNITURE_ITEMS = [
+    // Seating
+    { name: 'Booth Seat', emoji: '🛋️', desc: '+1 table capacity', cost: 35, category: 'Seating' },
+    { name: 'Bar Stool', emoji: '🪑', desc: 'Counter seating', cost: 20, category: 'Seating' },
+    { name: 'High Chair', emoji: '🍼', desc: 'For little customers', cost: 15, category: 'Seating' },
+    { name: 'Outdoor Bench', emoji: '💺', desc: 'Patio bench seat', cost: 25, category: 'Seating' },
+    // Kitchen
+    { name: 'Extra Oven', emoji: '🔥', desc: 'Cook 20% faster', cost: 60, category: 'Kitchen' },
+    { name: 'Blender', emoji: '🥤', desc: 'Make smoothies', cost: 30, category: 'Kitchen' },
+    { name: 'Coffee Machine', emoji: '☕', desc: 'Serve coffee drinks', cost: 40, category: 'Kitchen' },
+    { name: 'Deep Fryer', emoji: '🍳', desc: 'Fry food faster', cost: 45, category: 'Kitchen' },
+    // Storage
+    { name: 'Wine Rack', emoji: '🍷', desc: 'Display wine bottles', cost: 35, category: 'Storage' },
+    { name: 'Spice Rack', emoji: '🧂', desc: 'More seasoning options', cost: 18, category: 'Storage' },
+    { name: 'Display Case', emoji: '🧁', desc: 'Show off desserts', cost: 40, category: 'Storage' },
+    { name: 'Freezer', emoji: '🧊', desc: 'Keep ingredients fresh', cost: 50, category: 'Storage' },
+    // Upgrades
+    { name: 'Cash Register', emoji: '💰', desc: '+10% tip bonus', cost: 55, category: 'Upgrades' },
+    { name: 'POS System', emoji: '💳', desc: 'Faster ordering', cost: 65, category: 'Upgrades' },
+    { name: 'Sound System', emoji: '🔊', desc: 'Music keeps customers happy', cost: 45, category: 'Upgrades' },
+    { name: 'Air Conditioner', emoji: '❄️', desc: 'Customers stay longer', cost: 50, category: 'Upgrades' },
+];
+
 // Decoration placement positions in the restaurant
 const DECO_POSITIONS = {
     wall: [
