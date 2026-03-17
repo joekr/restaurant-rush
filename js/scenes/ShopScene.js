@@ -10,6 +10,7 @@ class ShopScene extends Phaser.Scene {
         this.unlockedFood = data.unlockedFood || [];
         this.wallpaper = data.wallpaper || WALLPAPERS[0].name;
         this.ownedWallpapers = data.ownedWallpapers || [];
+        this.gameTrack = data.gameTrack || 'rush';
         this.dayEarnings = data.dayEarnings || 0;
         this.customersServed = data.customersServed || 0;
         this.customersLost = data.customersLost || 0;
@@ -80,6 +81,7 @@ class ShopScene extends Phaser.Scene {
                 unlockedFood: [...this.unlockedFood],
                 wallpaper: this.wallpaper,
                 ownedWallpapers: [...this.ownedWallpapers],
+                gameTrack: this.gameTrack,
             });
         });
 
@@ -282,6 +284,7 @@ class ShopScene extends Phaser.Scene {
             unlockedFood: [...this.unlockedFood],
             wallpaper: this.wallpaper,
             ownedWallpapers: [...this.ownedWallpapers],
+            gameTrack: this.gameTrack,
             dayEarnings: this.dayEarnings,
             customersServed: this.customersServed,
             customersLost: this.customersLost,

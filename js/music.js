@@ -6,6 +6,7 @@ class MusicManager {
         this.gainNode = null;
         this.isPlaying = false;
         this.volume = 0.3;
+        this.currentTrack = null;
     }
 
     init() {
@@ -16,7 +17,6 @@ class MusicManager {
         this.gainNode.connect(this.ctx.destination);
     }
 
-    // Resume audio context (needed after user interaction)
     resume() {
         if (this.ctx && this.ctx.state === 'suspended') {
             this.ctx.resume();
@@ -46,139 +46,9 @@ class MusicManager {
 
         osc.start(startTime);
         osc.stop(startTime + duration);
-
-        return osc;
-    }
-
-    playMenuMusic() {
-        this.init();
-        this.resume();
-        this.stop();
-        this.isPlaying = true;
-
-        const playLoop = () => {
-            if (!this.isPlaying) return;
-
-            const now = this.ctx.currentTime;
-
-            // Cheerful bouncy melody in C major
-            const melody = [
-                ['C', 5, 0.25], ['E', 5, 0.25], ['G', 5, 0.25], ['E', 5, 0.25],
-                ['F', 5, 0.25], ['A', 5, 0.25], ['G', 5, 0.5],
-                ['E', 5, 0.25], ['D', 5, 0.25], ['C', 5, 0.25], ['E', 5, 0.25],
-                ['D', 5, 0.5], ['G', 4, 0.5],
-                ['C', 5, 0.25], ['D', 5, 0.25], ['E', 5, 0.25], ['G', 5, 0.25],
-                ['A', 5, 0.25], ['G', 5, 0.25], ['E', 5, 0.5],
-                ['D', 5, 0.25], ['E', 5, 0.25], ['D', 5, 0.25], ['C', 5, 0.25],
-                ['C', 5, 0.75], [null, 0, 0.25],
-            ];
-
-            // Bass line
-            const bass = [
-                ['C', 3, 0.5], ['C', 3, 0.5], ['F', 3, 0.5], ['F', 3, 0.5],
-                ['G', 3, 0.5], ['G', 3, 0.5], ['C', 3, 0.5], ['G', 2, 0.5],
-                ['C', 3, 0.5], ['C', 3, 0.5], ['F', 3, 0.5], ['F', 3, 0.5],
-                ['G', 3, 0.5], ['E', 3, 0.5], ['C', 3, 0.75], [null, 0, 0.25],
-            ];
-
-            const bpm = 140;
-            const beatDur = 60 / bpm;
-            let t = now + 0.1;
-
-            for (const [note, oct, dur] of melody) {
-                if (note) {
-                    this.playNote(this.noteToFreq(note, oct), t, dur * beatDur * 0.9, 'square', 0.1);
-                }
-                t += dur * beatDur;
-            }
-
-            let bt = now + 0.1;
-            for (const [note, oct, dur] of bass) {
-                if (note) {
-                    this.playNote(this.noteToFreq(note, oct), bt, dur * beatDur * 0.9, 'triangle', 0.12);
-                }
-                bt += dur * beatDur;
-            }
-
-            const loopDuration = t - now - 0.1;
-            this.loopTimeout = setTimeout(() => playLoop(), loopDuration * 1000);
-        };
-
-        playLoop();
-    }
-
-    playGameMusic() {
-        this.init();
-        this.resume();
-        this.stop();
-        this.isPlaying = true;
-
-        const playLoop = () => {
-            if (!this.isPlaying) return;
-
-            const now = this.ctx.currentTime;
-
-            // Upbeat restaurant groove
-            const melody = [
-                ['E', 5, 0.25], ['G', 5, 0.25], ['A', 5, 0.25], ['G', 5, 0.25],
-                ['E', 5, 0.25], ['D', 5, 0.25], ['E', 5, 0.5],
-                ['G', 5, 0.25], ['A', 5, 0.25], ['B', 5, 0.25], ['A', 5, 0.25],
-                ['G', 5, 0.5], ['E', 5, 0.5],
-                ['A', 5, 0.25], ['G', 5, 0.25], ['E', 5, 0.25], ['D', 5, 0.25],
-                ['C', 5, 0.25], ['D', 5, 0.25], ['E', 5, 0.5],
-                ['D', 5, 0.25], ['E', 5, 0.25], ['G', 5, 0.25], ['E', 5, 0.25],
-                ['D', 5, 0.75], [null, 0, 0.25],
-            ];
-
-            const bass = [
-                ['A', 2, 0.25], [null, 0, 0.25], ['A', 3, 0.25], [null, 0, 0.25],
-                ['C', 3, 0.25], [null, 0, 0.25], ['C', 3, 0.25], [null, 0, 0.25],
-                ['D', 3, 0.25], [null, 0, 0.25], ['D', 3, 0.25], [null, 0, 0.25],
-                ['E', 3, 0.25], [null, 0, 0.25], ['E', 3, 0.25], [null, 0, 0.25],
-                ['A', 2, 0.25], [null, 0, 0.25], ['A', 3, 0.25], [null, 0, 0.25],
-                ['C', 3, 0.25], [null, 0, 0.25], ['C', 3, 0.25], [null, 0, 0.25],
-                ['D', 3, 0.25], [null, 0, 0.25], ['G', 2, 0.25], [null, 0, 0.25],
-                ['D', 3, 0.75], [null, 0, 0.25],
-            ];
-
-            // Percussion (hi-hat style with noise)
-            const bpm = 155;
-            const beatDur = 60 / bpm;
-
-            let t = now + 0.1;
-            for (const [note, oct, dur] of melody) {
-                if (note) {
-                    this.playNote(this.noteToFreq(note, oct), t, dur * beatDur * 0.85, 'square', 0.08);
-                }
-                t += dur * beatDur;
-            }
-
-            let bt = now + 0.1;
-            for (const [note, oct, dur] of bass) {
-                if (note) {
-                    this.playNote(this.noteToFreq(note, oct), bt, dur * beatDur * 0.85, 'triangle', 0.1);
-                }
-                bt += dur * beatDur;
-            }
-
-            // Simple percussion clicks
-            const totalBeats = 8;
-            for (let i = 0; i < totalBeats; i++) {
-                const percTime = now + 0.1 + i * beatDur;
-                this.playPercHit(percTime, beatDur * 0.1);
-                // Off-beat hi-hat
-                this.playPercHit(percTime + beatDur * 0.5, beatDur * 0.05, 0.03);
-            }
-
-            const loopDuration = t - now - 0.1;
-            this.loopTimeout = setTimeout(() => playLoop(), loopDuration * 1000);
-        };
-
-        playLoop();
     }
 
     playPercHit(time, duration, vol = 0.05) {
-        // Use a very short burst of noise-like oscillation for percussion
         const osc = this.ctx.createOscillator();
         const env = this.ctx.createGain();
         osc.type = 'square';
@@ -193,8 +63,69 @@ class MusicManager {
         osc.stop(time + duration);
     }
 
+    // --- Generic track player ---
+    playTrack(trackName) {
+        this.init();
+        this.resume();
+        this.stop();
+        this.isPlaying = true;
+        this.currentTrack = trackName;
+
+        const track = MUSIC_TRACKS[trackName];
+        if (!track) return;
+
+        const playLoop = () => {
+            if (!this.isPlaying || this.currentTrack !== trackName) return;
+
+            const now = this.ctx.currentTime;
+            const bpm = track.bpm;
+            const beatDur = 60 / bpm;
+
+            let t = now + 0.1;
+            for (const [note, oct, dur] of track.melody) {
+                if (note) {
+                    this.playNote(this.noteToFreq(note, oct), t, dur * beatDur * 0.9, track.melodyWave || 'square', track.melodyVol || 0.1);
+                }
+                t += dur * beatDur;
+            }
+
+            let bt = now + 0.1;
+            for (const [note, oct, dur] of track.bass) {
+                if (note) {
+                    this.playNote(this.noteToFreq(note, oct), bt, dur * beatDur * 0.9, track.bassWave || 'triangle', track.bassVol || 0.12);
+                }
+                bt += dur * beatDur;
+            }
+
+            if (track.perc) {
+                const totalBeats = track.percBeats || 8;
+                for (let i = 0; i < totalBeats; i++) {
+                    const percTime = now + 0.1 + i * beatDur;
+                    this.playPercHit(percTime, beatDur * 0.1, track.percVol || 0.05);
+                    if (track.percOffbeat) {
+                        this.playPercHit(percTime + beatDur * 0.5, beatDur * 0.05, (track.percVol || 0.05) * 0.6);
+                    }
+                }
+            }
+
+            const loopDuration = t - now - 0.1;
+            this.loopTimeout = setTimeout(() => playLoop(), loopDuration * 1000);
+        };
+
+        playLoop();
+    }
+
+    playMenuMusic(trackName) {
+        this.playTrack(trackName || 'happy');
+    }
+
+    playGameMusic(trackName) {
+        this.playTrack(trackName || 'rush');
+    }
+
     stop() {
         this.isPlaying = false;
+        this.currentTrack = null;
         if (this.loopTimeout) {
             clearTimeout(this.loopTimeout);
             this.loopTimeout = null;
@@ -212,15 +143,198 @@ class MusicManager {
         if (this.gainNode) {
             if (this.gainNode.gain.value > 0) {
                 this.gainNode.gain.value = 0;
-                return false; // muted
+                return false;
             } else {
                 this.gainNode.gain.value = this.volume;
-                return true; // unmuted
+                return true;
             }
         }
         return true;
     }
 }
+
+// ============================================
+// MUSIC TRACKS
+// ============================================
+const MUSIC_TRACKS = {
+    happy: {
+        name: '🎵 Happy Chef',
+        bpm: 140,
+        melodyWave: 'square',
+        melodyVol: 0.1,
+        bassWave: 'triangle',
+        bassVol: 0.12,
+        perc: false,
+        melody: [
+            ['C', 5, 0.25], ['E', 5, 0.25], ['G', 5, 0.25], ['E', 5, 0.25],
+            ['F', 5, 0.25], ['A', 5, 0.25], ['G', 5, 0.5],
+            ['E', 5, 0.25], ['D', 5, 0.25], ['C', 5, 0.25], ['E', 5, 0.25],
+            ['D', 5, 0.5], ['G', 4, 0.5],
+            ['C', 5, 0.25], ['D', 5, 0.25], ['E', 5, 0.25], ['G', 5, 0.25],
+            ['A', 5, 0.25], ['G', 5, 0.25], ['E', 5, 0.5],
+            ['D', 5, 0.25], ['E', 5, 0.25], ['D', 5, 0.25], ['C', 5, 0.25],
+            ['C', 5, 0.75], [null, 0, 0.25],
+        ],
+        bass: [
+            ['C', 3, 0.5], ['C', 3, 0.5], ['F', 3, 0.5], ['F', 3, 0.5],
+            ['G', 3, 0.5], ['G', 3, 0.5], ['C', 3, 0.5], ['G', 2, 0.5],
+            ['C', 3, 0.5], ['C', 3, 0.5], ['F', 3, 0.5], ['F', 3, 0.5],
+            ['G', 3, 0.5], ['E', 3, 0.5], ['C', 3, 0.75], [null, 0, 0.25],
+        ],
+    },
+
+    rush: {
+        name: '🏃 Dinner Rush',
+        bpm: 155,
+        melodyWave: 'square',
+        melodyVol: 0.08,
+        bassWave: 'triangle',
+        bassVol: 0.1,
+        perc: true,
+        percBeats: 8,
+        percOffbeat: true,
+        percVol: 0.05,
+        melody: [
+            ['E', 5, 0.25], ['G', 5, 0.25], ['A', 5, 0.25], ['G', 5, 0.25],
+            ['E', 5, 0.25], ['D', 5, 0.25], ['E', 5, 0.5],
+            ['G', 5, 0.25], ['A', 5, 0.25], ['B', 5, 0.25], ['A', 5, 0.25],
+            ['G', 5, 0.5], ['E', 5, 0.5],
+            ['A', 5, 0.25], ['G', 5, 0.25], ['E', 5, 0.25], ['D', 5, 0.25],
+            ['C', 5, 0.25], ['D', 5, 0.25], ['E', 5, 0.5],
+            ['D', 5, 0.25], ['E', 5, 0.25], ['G', 5, 0.25], ['E', 5, 0.25],
+            ['D', 5, 0.75], [null, 0, 0.25],
+        ],
+        bass: [
+            ['A', 2, 0.25], [null, 0, 0.25], ['A', 3, 0.25], [null, 0, 0.25],
+            ['C', 3, 0.25], [null, 0, 0.25], ['C', 3, 0.25], [null, 0, 0.25],
+            ['D', 3, 0.25], [null, 0, 0.25], ['D', 3, 0.25], [null, 0, 0.25],
+            ['E', 3, 0.25], [null, 0, 0.25], ['E', 3, 0.25], [null, 0, 0.25],
+            ['A', 2, 0.25], [null, 0, 0.25], ['A', 3, 0.25], [null, 0, 0.25],
+            ['C', 3, 0.25], [null, 0, 0.25], ['C', 3, 0.25], [null, 0, 0.25],
+            ['D', 3, 0.25], [null, 0, 0.25], ['G', 2, 0.25], [null, 0, 0.25],
+            ['D', 3, 0.75], [null, 0, 0.25],
+        ],
+    },
+
+    chill: {
+        name: '😌 Chill Cafe',
+        bpm: 100,
+        melodyWave: 'sine',
+        melodyVol: 0.12,
+        bassWave: 'triangle',
+        bassVol: 0.1,
+        perc: false,
+        melody: [
+            ['E', 5, 0.5], ['G', 5, 0.5], ['A', 5, 0.5], ['G', 5, 0.5],
+            ['E', 5, 0.5], ['D', 5, 0.5], ['C', 5, 1.0],
+            ['D', 5, 0.5], ['E', 5, 0.5], ['G', 5, 0.5], ['E', 5, 0.5],
+            ['D', 5, 1.0], [null, 0, 1.0],
+        ],
+        bass: [
+            ['C', 3, 1.0], ['C', 3, 1.0], ['F', 3, 1.0], ['F', 3, 1.0],
+            ['G', 3, 1.0], ['G', 3, 1.0], ['C', 3, 1.0], [null, 0, 1.0],
+        ],
+    },
+
+    funky: {
+        name: '🕺 Funky Kitchen',
+        bpm: 120,
+        melodyWave: 'sawtooth',
+        melodyVol: 0.06,
+        bassWave: 'triangle',
+        bassVol: 0.14,
+        perc: true,
+        percBeats: 8,
+        percOffbeat: true,
+        percVol: 0.06,
+        melody: [
+            ['G', 4, 0.25], ['B', 4, 0.25], ['D', 5, 0.25], [null, 0, 0.25],
+            ['G', 4, 0.25], [null, 0, 0.25], ['B', 4, 0.25], ['D', 5, 0.25],
+            ['E', 5, 0.25], ['D', 5, 0.25], ['B', 4, 0.25], ['G', 4, 0.25],
+            ['A', 4, 0.5], [null, 0, 0.5],
+            ['C', 5, 0.25], ['B', 4, 0.25], ['A', 4, 0.25], ['G', 4, 0.25],
+            ['A', 4, 0.25], [null, 0, 0.25], ['B', 4, 0.25], [null, 0, 0.25],
+            ['G', 4, 0.25], ['A', 4, 0.25], ['B', 4, 0.25], ['D', 5, 0.25],
+            ['G', 4, 0.75], [null, 0, 0.25],
+        ],
+        bass: [
+            ['G', 2, 0.25], [null, 0, 0.25], ['G', 2, 0.25], ['G', 3, 0.25],
+            ['B', 2, 0.25], [null, 0, 0.25], ['B', 2, 0.25], ['D', 3, 0.25],
+            ['C', 3, 0.25], [null, 0, 0.25], ['C', 3, 0.25], ['E', 3, 0.25],
+            ['D', 3, 0.5], [null, 0, 0.5],
+            ['C', 3, 0.25], [null, 0, 0.25], ['C', 3, 0.25], ['E', 3, 0.25],
+            ['D', 3, 0.25], [null, 0, 0.25], ['D', 3, 0.25], [null, 0, 0.25],
+            ['G', 2, 0.25], [null, 0, 0.25], ['B', 2, 0.25], ['D', 3, 0.25],
+            ['G', 2, 0.75], [null, 0, 0.25],
+        ],
+    },
+
+    tropical: {
+        name: '🌴 Tropical Diner',
+        bpm: 130,
+        melodyWave: 'sine',
+        melodyVol: 0.12,
+        bassWave: 'triangle',
+        bassVol: 0.1,
+        perc: true,
+        percBeats: 8,
+        percOffbeat: true,
+        percVol: 0.04,
+        melody: [
+            ['A', 5, 0.25], ['G', 5, 0.25], ['E', 5, 0.25], ['C', 5, 0.25],
+            ['D', 5, 0.25], ['E', 5, 0.25], ['G', 5, 0.5],
+            ['A', 5, 0.25], ['G', 5, 0.25], ['E', 5, 0.5],
+            ['D', 5, 0.25], ['C', 5, 0.25], ['D', 5, 0.5],
+            ['E', 5, 0.25], ['G', 5, 0.25], ['A', 5, 0.25], ['G', 5, 0.25],
+            ['E', 5, 0.25], ['D', 5, 0.25], ['C', 5, 0.5],
+            ['D', 5, 0.25], ['E', 5, 0.25], ['D', 5, 0.25], ['C', 5, 0.25],
+            ['C', 5, 0.75], [null, 0, 0.25],
+        ],
+        bass: [
+            ['A', 2, 0.5], ['E', 3, 0.5], ['A', 2, 0.5], ['E', 3, 0.5],
+            ['F', 2, 0.5], ['C', 3, 0.5], ['F', 2, 0.5], ['C', 3, 0.5],
+            ['A', 2, 0.5], ['E', 3, 0.5], ['A', 2, 0.5], ['E', 3, 0.5],
+            ['G', 2, 0.5], ['D', 3, 0.5], ['C', 3, 0.75], [null, 0, 0.25],
+        ],
+    },
+
+    arcade: {
+        name: '👾 Retro Arcade',
+        bpm: 160,
+        melodyWave: 'square',
+        melodyVol: 0.08,
+        bassWave: 'square',
+        bassVol: 0.06,
+        perc: true,
+        percBeats: 10,
+        percOffbeat: false,
+        percVol: 0.04,
+        melody: [
+            ['E', 5, 0.25], ['E', 5, 0.25], [null, 0, 0.25], ['E', 5, 0.25],
+            [null, 0, 0.25], ['C', 5, 0.25], ['E', 5, 0.5],
+            ['G', 5, 0.5], [null, 0, 0.5],
+            ['G', 4, 0.5], [null, 0, 0.5],
+            ['C', 5, 0.5], [null, 0, 0.25], ['G', 4, 0.25],
+            [null, 0, 0.25], ['E', 4, 0.25], [null, 0, 0.25], ['A', 4, 0.25],
+            ['B', 4, 0.25], [null, 0, 0.25], ['A#', 4, 0.25], ['A', 4, 0.25],
+            ['G', 4, 0.75], [null, 0, 0.25],
+        ],
+        bass: [
+            ['C', 3, 0.25], ['G', 3, 0.25], ['C', 3, 0.25], ['G', 3, 0.25],
+            ['C', 3, 0.25], ['G', 3, 0.25], ['C', 3, 0.25], ['G', 3, 0.25],
+            ['G', 2, 0.5], [null, 0, 0.5],
+            ['G', 2, 0.5], [null, 0, 0.5],
+            ['C', 3, 0.25], ['E', 3, 0.25], ['C', 3, 0.25], ['E', 3, 0.25],
+            ['A', 2, 0.25], ['C', 3, 0.25], ['A', 2, 0.25], ['C', 3, 0.25],
+            ['G', 2, 0.25], ['B', 2, 0.25], ['G', 2, 0.25], ['B', 2, 0.25],
+            ['G', 2, 0.75], [null, 0, 0.25],
+        ],
+    },
+};
+
+// Track keys for easy iteration
+const MENU_MUSIC_OPTIONS = ['happy', 'chill', 'funky', 'tropical', 'arcade'];
+const GAME_MUSIC_OPTIONS = ['rush', 'happy', 'funky', 'tropical', 'arcade'];
 
 // Global music manager
 const musicManager = new MusicManager();

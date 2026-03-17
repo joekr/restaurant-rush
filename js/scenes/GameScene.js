@@ -10,6 +10,7 @@ class GameScene extends Phaser.Scene {
         this.unlockedFood = data.unlockedFood || [];
         this.wallpaper = data.wallpaper || WALLPAPERS[0].name;
         this.ownedWallpapers = data.ownedWallpapers || [];
+        this.gameTrack = data.gameTrack || 'rush';
         this.dayTimer = 0;
         this.customerTimer = 0;
         this.tables = [];
@@ -24,7 +25,7 @@ class GameScene extends Phaser.Scene {
 
     create() {
         // Switch to game music
-        musicManager.playGameMusic();
+        musicManager.playTrack(this.gameTrack);
 
         this.drawRestaurant();
         this.createTables();
@@ -676,6 +677,7 @@ class GameScene extends Phaser.Scene {
                         unlockedFood: this.unlockedFood,
                         wallpaper: this.wallpaper,
                         ownedWallpapers: this.ownedWallpapers,
+                        gameTrack: this.gameTrack,
                         dayEarnings: this.dayEarnings,
                         customersServed: this.customersServed,
                         customersLost: this.customersLost,

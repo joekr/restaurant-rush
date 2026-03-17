@@ -7,14 +7,22 @@ class MenuScene extends Phaser.Scene {
         const cx = GAME_WIDTH / 2;
         const cy = GAME_HEIGHT / 2;
 
+        this.selectedMenuTrack = 'happy';
+        this.selectedGameTrack = 'rush';
+        this.audioStarted = false;
+
         // Start menu music on first click (browser requires user interaction for audio)
         this.input.once('pointerdown', () => {
-            musicManager.playMenuMusic();
+            if (!this.audioStarted) {
+                this.audioStarted = true;
+                musicManager.playTrack(this.selectedMenuTrack);
+            }
         });
 
         // If returning from game, music context already exists
         if (musicManager.ctx) {
-            musicManager.playMenuMusic();
+            this.audioStarted = true;
+            musicManager.playTrack(this.selectedMenuTrack);
         }
 
         // Background - warm pizza-colored base
@@ -27,8 +35,8 @@ class MenuScene extends Phaser.Scene {
         this.add.rectangle(cx, cy, GAME_WIDTH, GAME_HEIGHT, 0x000000, 0.45);
 
         // Title
-        this.add.text(cx, 120, '🍽️ Restaurant Rush! 🍽️', {
-            fontSize: '48px',
+        this.add.text(cx, 70, '🍽️ Restaurant Rush! 🍽️', {
+            fontSize: '44px',
             fontFamily: "'Comic Sans MS', 'Chalkboard SE', sans-serif",
             color: '#ffdd44',
             stroke: '#000000',
@@ -36,19 +44,19 @@ class MenuScene extends Phaser.Scene {
         }).setOrigin(0.5);
 
         // Subtitle
-        this.add.text(cx, 185, 'Serve customers, earn money, grow your restaurant!', {
-            fontSize: '18px',
+        this.add.text(cx, 120, 'Serve customers, earn money, grow your restaurant!', {
+            fontSize: '16px',
             fontFamily: "'Comic Sans MS', 'Chalkboard SE', sans-serif",
             color: '#ffffff',
         }).setOrigin(0.5);
 
         // Play button
-        const playBtn = this.add.rectangle(cx, 300, 220, 60, 0x44aa44, 1)
+        const playBtn = this.add.rectangle(cx, 175, 220, 50, 0x44aa44, 1)
             .setInteractive({ useHandCursor: true })
             .setStrokeStyle(3, 0x228822);
 
-        this.add.text(cx, 300, '▶  PLAY', {
-            fontSize: '32px',
+        this.add.text(cx, 175, '▶  PLAY', {
+            fontSize: '28px',
             fontFamily: "'Comic Sans MS', 'Chalkboard SE', sans-serif",
             color: '#ffffff',
             stroke: '#000000',
@@ -63,10 +71,107 @@ class MenuScene extends Phaser.Scene {
                 day: 1,
                 ownedTables: STARTING_TABLES.length,
                 unlockedFood: [],
+                gameTrack: this.selectedGameTrack,
             });
         });
 
+        // --- Music Selection ---
+        const musicY = 230;
+
+        // Menu music picker
+        this.add.text(cx - 210, musicY, '🎵 Menu Music:', {
+            fontSize: '14px',
+            fontFamily: "'Comic Sans MS', sans-serif",
+            color: '#ffdd44',
+            stroke: '#000000',
+            strokeThickness: 2,
+        });
+
+        this.menuTrackButtons = [];
+        MENU_MUSIC_OPTIONS.forEach((key, i) => {
+            const track = MUSIC_TRACKS[key];
+            const y = musicY + 24 + i * 28;
+            const isActive = key === this.selectedMenuTrack;
+
+            const bg = this.add.rectangle(cx - 120, y, 230, 24, isActive ? 0x224422 : 0x222222, 0.85)
+                .setStrokeStyle(isActive ? 2 : 1, isActive ? 0x44cc44 : 0x555555)
+                .setInteractive({ useHandCursor: true });
+
+            const label = this.add.text(cx - 120, y, `${track.name}${isActive ? ' ✅' : ''}`, {
+                fontSize: '13px',
+                fontFamily: "'Comic Sans MS', sans-serif",
+                color: isActive ? '#44cc44' : '#cccccc',
+            }).setOrigin(0.5);
+
+            bg.on('pointerdown', () => {
+                this.selectedMenuTrack = key;
+                if (this.audioStarted) {
+                    musicManager.playTrack(key);
+                }
+                this.refreshMusicButtons();
+            });
+
+            bg.on('pointerover', () => { if (key !== this.selectedMenuTrack) bg.setFillStyle(0x333333); });
+            bg.on('pointerout', () => { if (key !== this.selectedMenuTrack) bg.setFillStyle(0x222222); });
+
+            this.menuTrackButtons.push({ key, bg, label });
+        });
+
+        // Game music picker
+        this.add.text(cx + 120, musicY, '🎮 Game Music:', {
+            fontSize: '14px',
+            fontFamily: "'Comic Sans MS', sans-serif",
+            color: '#ffdd44',
+            stroke: '#000000',
+            strokeThickness: 2,
+        });
+
+        this.gameTrackButtons = [];
+        GAME_MUSIC_OPTIONS.forEach((key, i) => {
+            const track = MUSIC_TRACKS[key];
+            const y = musicY + 24 + i * 28;
+            const isActive = key === this.selectedGameTrack;
+
+            const bg = this.add.rectangle(cx + 210, y, 230, 24, isActive ? 0x222244 : 0x222222, 0.85)
+                .setStrokeStyle(isActive ? 2 : 1, isActive ? 0x4488cc : 0x555555)
+                .setInteractive({ useHandCursor: true });
+
+            const label = this.add.text(cx + 210, y, `${track.name}${isActive ? ' ✅' : ''}`, {
+                fontSize: '13px',
+                fontFamily: "'Comic Sans MS', sans-serif",
+                color: isActive ? '#88bbff' : '#cccccc',
+            }).setOrigin(0.5);
+
+            // Preview on click
+            bg.on('pointerdown', () => {
+                this.selectedGameTrack = key;
+                if (this.audioStarted) {
+                    musicManager.playTrack(key);
+                    // Switch back to menu music after 4 seconds preview
+                    this.previewTimer && clearTimeout(this.previewTimer);
+                    this.previewTimer = setTimeout(() => {
+                        if (this.scene.isActive()) {
+                            musicManager.playTrack(this.selectedMenuTrack);
+                        }
+                    }, 4000);
+                }
+                this.refreshMusicButtons();
+            });
+
+            bg.on('pointerover', () => { if (key !== this.selectedGameTrack) bg.setFillStyle(0x333333); });
+            bg.on('pointerout', () => { if (key !== this.selectedGameTrack) bg.setFillStyle(0x222222); });
+
+            this.gameTrackButtons.push({ key, bg, label });
+        });
+
+        this.add.text(cx + 210, musicY + 24 + GAME_MUSIC_OPTIONS.length * 28 + 5, '(click to preview)', {
+            fontSize: '10px',
+            fontFamily: "'Comic Sans MS', sans-serif",
+            color: '#666666',
+        }).setOrigin(0.5);
+
         // Instructions
+        const instrY = 420;
         const instructions = [
             '🏃 Arrow keys or WASD to move',
             '🖱️ Click on tables and counter to interact',
@@ -75,8 +180,8 @@ class MenuScene extends Phaser.Scene {
         ];
 
         instructions.forEach((text, i) => {
-            this.add.text(cx, 400 + i * 32, text, {
-                fontSize: '16px',
+            this.add.text(cx, instrY + i * 28, text, {
+                fontSize: '14px',
                 fontFamily: "'Comic Sans MS', 'Chalkboard SE', sans-serif",
                 color: '#cccccc',
             }).setOrigin(0.5);
@@ -93,11 +198,29 @@ class MenuScene extends Phaser.Scene {
         });
 
         // Click anywhere hint for audio
-        this.add.text(cx, 540, '🎵 Click anywhere to start music', {
-            fontSize: '13px',
+        this.add.text(cx, GAME_HEIGHT - 15, '🎵 Click anywhere to start music', {
+            fontSize: '12px',
             fontFamily: "'Comic Sans MS', sans-serif",
             color: '#666666',
         }).setOrigin(0.5);
+    }
+
+    refreshMusicButtons() {
+        for (const btn of this.menuTrackButtons) {
+            const isActive = btn.key === this.selectedMenuTrack;
+            btn.bg.setFillStyle(isActive ? 0x224422 : 0x222222);
+            btn.bg.setStrokeStyle(isActive ? 2 : 1, isActive ? 0x44cc44 : 0x555555);
+            btn.label.setText(`${MUSIC_TRACKS[btn.key].name}${isActive ? ' ✅' : ''}`);
+            btn.label.setColor(isActive ? '#44cc44' : '#cccccc');
+        }
+
+        for (const btn of this.gameTrackButtons) {
+            const isActive = btn.key === this.selectedGameTrack;
+            btn.bg.setFillStyle(isActive ? 0x222244 : 0x222222);
+            btn.bg.setStrokeStyle(isActive ? 2 : 1, isActive ? 0x4488cc : 0x555555);
+            btn.label.setText(`${MUSIC_TRACKS[btn.key].name}${isActive ? ' ✅' : ''}`);
+            btn.label.setColor(isActive ? '#88bbff' : '#cccccc');
+        }
     }
 
     drawPizzaBackground() {
@@ -143,7 +266,6 @@ class MenuScene extends Phaser.Scene {
             gfx.fillCircle(cx + p.x, cy + p.y, 18);
             gfx.fillStyle(0x991a0a, 1);
             gfx.fillCircle(cx + p.x, cy + p.y, 13);
-            // Tiny highlight
             gfx.fillStyle(0xcc4433, 0.4);
             gfx.fillCircle(cx + p.x - 4, cy + p.y - 4, 6);
         }
