@@ -2,31 +2,31 @@
 const GAME_WIDTH = 900;
 const GAME_HEIGHT = 600;
 
-// Colors — doodle / notebook paper palette
+// Colors — anime / chibi vibrant palette
 const COLORS = {
-    PAPER: 0xfff8e7,
-    PAPER_LINES: 0xaaccee,
-    INK: 0x333333,
-    INK_DARK: 0x222222,
-    PENCIL: 0x999999,
-    MARGIN_RED: 0xdd8888,
-    FLOOR: 0xfff8e7,
-    KITCHEN_FLOOR: 0xfff0d4,
-    WALL: 0x444444,
-    WALL_TOP: 0x555555,
-    COUNTER: 0x8B7355,
-    TABLE: 0x997755,
-    CHAIR: 0x665544,
-    DOOR: 0x886644,
-    PLAYER: 0x4488ff,
+    PAPER: 0xf0e0f5,         // Soft lavender pastel background
+    PAPER_LINES: 0xddccee,   // Soft purple tint (repurposed, used subtly)
+    INK: 0x443355,           // Dark anime outline color
+    INK_DARK: 0x2a1a3a,      // Deeper dark for strong outlines
+    PENCIL: 0x887799,        // Muted purple for subtle details
+    MARGIN_RED: 0xff6699,    // Bright pink accent
+    FLOOR: 0xfce4ec,         // Light pink floor
+    KITCHEN_FLOOR: 0xe8f5e9, // Soft mint kitchen floor
+    WALL: 0x7e57c2,          // Medium purple wall
+    WALL_TOP: 0x9575cd,      // Lighter purple wall top
+    COUNTER: 0xffb74d,       // Warm golden-orange counter
+    TABLE: 0xffcc80,         // Soft warm wood
+    CHAIR: 0xff8a80,         // Soft coral chair
+    DOOR: 0x81d4fa,          // Cute sky blue door
+    PLAYER: 0x42a5f5,        // Bright blue
     PLAYER_APRON: 0xffffff,
-    CUSTOMER_HAPPY: 0x55aa55,
-    CUSTOMER_WAITING: 0xbbaa44,
-    CUSTOMER_ANGRY: 0xcc5544,
-    MONEY_GREEN: 0x44bb44,
-    UI_BG: 0x3a3530,
+    CUSTOMER_HAPPY: 0x4cdf50,    // Vivid green
+    CUSTOMER_WAITING: 0xffd740,  // Golden yellow
+    CUSTOMER_ANGRY: 0xff5252,    // Hot red
+    MONEY_GREEN: 0x69f0ae,       // Bright mint green
+    UI_BG: 0x1a1a2e,            // Deep navy anime-style
     UI_TEXT: '#ffffff',
-    HIGHLIGHT: 0xffdd44,
+    HIGHLIGHT: 0xffd700,         // Bright gold / sparkle
 };
 
 // Restaurant layout

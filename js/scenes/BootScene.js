@@ -8,247 +8,262 @@ class BootScene extends Phaser.Scene {
         this.scene.start('MenuScene');
     }
 
-    // Helper: draw a wobbly line between two points (hand-drawn effect)
-    wobbleLine(gfx, x1, y1, x2, y2, wobble) {
-        wobble = wobble || 1.5;
-        const steps = Math.max(3, Math.floor(Math.sqrt((x2 - x1) ** 2 + (y2 - y1) ** 2) / 4));
-        gfx.beginPath();
-        gfx.moveTo(x1 + (Math.random() - 0.5) * wobble, y1 + (Math.random() - 0.5) * wobble);
-        for (let i = 1; i <= steps; i++) {
-            const t = i / steps;
-            const wx = x1 + (x2 - x1) * t + (Math.random() - 0.5) * wobble;
-            const wy = y1 + (y2 - y1) * t + (Math.random() - 0.5) * wobble;
-            gfx.lineTo(wx, wy);
-        }
-        gfx.strokePath();
-    }
-
-    // Helper: draw an imperfect circle (hand-drawn)
-    wobbleCircle(gfx, cx, cy, r, segments) {
-        segments = segments || 16;
-        gfx.beginPath();
-        for (let i = 0; i <= segments; i++) {
-            const angle = (i / segments) * Math.PI * 2;
-            const wobble = r * 0.08;
-            const wr = r + (Math.random() - 0.5) * wobble * 2;
-            const px = cx + Math.cos(angle) * wr;
-            const py = cy + Math.sin(angle) * wr;
-            if (i === 0) gfx.moveTo(px, py);
-            else gfx.lineTo(px, py);
-        }
-        gfx.closePath();
-        gfx.strokePath();
-    }
-
-    // Helper: scribble fill an area with short random lines
-    scribbleFill(gfx, x, y, w, h, density) {
-        density = density || 12;
-        for (let i = 0; i < density; i++) {
-            const sx = x + Math.random() * w;
-            const sy = y + Math.random() * h;
-            const ex = sx + (Math.random() - 0.5) * 8;
-            const ey = sy + (Math.random() - 0.5) * 4;
-            gfx.beginPath();
-            gfx.moveTo(sx, sy);
-            gfx.lineTo(ex, ey);
-            gfx.strokePath();
-        }
-    }
-
-    // Helper: draw a doodle person (hand-drawn stick-figure with personality)
+    // Draw a chibi anime-style person
     drawPerson(gfx, opts) {
         const cx = 24;
+        const headR = 15;
+        const headY = 16;
+        const bodyTop = headY + headR - 2;
+        const bodyH = 14;
+        const bodyW = 20;
+        const legH = 8;
+        const legW = 7;
+        const outline = COLORS.INK;
+        const outlineW = 2.5;
 
-        // -- Legs (wobbly stick lines) --
-        gfx.lineStyle(2, COLORS.INK, 0.7);
-        this.wobbleLine(gfx, cx - 6, 48, cx - 8, 58, 1);
-        this.wobbleLine(gfx, cx + 6, 48, cx + 8, 58, 1);
+        // -- Legs (tiny rounded rectangles) --
+        gfx.fillStyle(opts.pantsColor, 1);
+        gfx.fillRoundedRect(cx - 9, bodyTop + bodyH - 2, legW, legH, 3);
+        gfx.fillRoundedRect(cx + 2, bodyTop + bodyH - 2, legW, legH, 3);
+        gfx.lineStyle(outlineW, outline, 0.9);
+        gfx.strokeRoundedRect(cx - 9, bodyTop + bodyH - 2, legW, legH, 3);
+        gfx.strokeRoundedRect(cx + 2, bodyTop + bodyH - 2, legW, legH, 3);
 
-        // Shoes — little scribbly ovals
-        gfx.lineStyle(2, COLORS.INK_DARK, 0.8);
-        gfx.beginPath();
-        gfx.arc(cx - 8, 59, 4, 0, Math.PI, false);
-        gfx.strokePath();
-        gfx.beginPath();
-        gfx.arc(cx + 8, 59, 4, 0, Math.PI, false);
-        gfx.strokePath();
+        // -- Body (tiny rounded rectangle) --
+        gfx.fillStyle(opts.shirtColor, 1);
+        gfx.fillRoundedRect(cx - bodyW / 2, bodyTop, bodyW, bodyH, 5);
+        gfx.lineStyle(outlineW, outline, 0.9);
+        gfx.strokeRoundedRect(cx - bodyW / 2, bodyTop, bodyW, bodyH, 5);
 
-        // -- Body (colored pencil fill + ink outline) --
-        // Light colored pencil fill for shirt
-        gfx.fillStyle(opts.shirtColor, 0.35);
-        gfx.fillEllipse(cx, 38, 24, 20);
-
-        // Pants fill
-        gfx.fillStyle(opts.pantsColor, 0.3);
-        gfx.fillRect(cx - 10, 44, 20, 8);
-
-        // Body outline (wobbly ellipse)
-        gfx.lineStyle(2.2, COLORS.INK, 0.85);
-        gfx.beginPath();
-        for (let i = 0; i <= 20; i++) {
-            const angle = (i / 20) * Math.PI * 2;
-            const rx = 12 + (Math.random() - 0.5) * 1.5;
-            const ry = 10 + (Math.random() - 0.5) * 1;
-            const px = cx + Math.cos(angle) * rx;
-            const py = 38 + Math.sin(angle) * ry;
-            if (i === 0) gfx.moveTo(px, py);
-            else gfx.lineTo(px, py);
-        }
-        gfx.closePath();
-        gfx.strokePath();
-
-        // Scribble lines inside body for texture
-        gfx.lineStyle(1, opts.shirtColor, 0.3);
-        this.scribbleFill(gfx, cx - 10, 30, 20, 16, 8);
+        // -- Arms (tiny nubs on sides) --
+        gfx.fillStyle(opts.shirtColor, 1);
+        gfx.fillRoundedRect(cx - bodyW / 2 - 5, bodyTop + 2, 6, 9, 3);
+        gfx.fillRoundedRect(cx + bodyW / 2 - 1, bodyTop + 2, 6, 9, 3);
+        gfx.lineStyle(outlineW, outline, 0.9);
+        gfx.strokeRoundedRect(cx - bodyW / 2 - 5, bodyTop + 2, 6, 9, 3);
+        gfx.strokeRoundedRect(cx + bodyW / 2 - 1, bodyTop + 2, 6, 9, 3);
 
         // -- Apron (if waiter) --
         if (opts.apron) {
-            gfx.fillStyle(opts.apronColor || 0xffffff, 0.25);
-            gfx.fillEllipse(cx, 39, 18, 14);
-            gfx.lineStyle(1.5, COLORS.INK, 0.4);
-            gfx.beginPath();
-            for (let i = 0; i <= 14; i++) {
-                const angle = (i / 14) * Math.PI * 2;
-                const px = cx + Math.cos(angle) * (9 + (Math.random() - 0.5) * 1);
-                const py = 39 + Math.sin(angle) * (7 + (Math.random() - 0.5) * 1);
-                if (i === 0) gfx.moveTo(px, py);
-                else gfx.lineTo(px, py);
-            }
-            gfx.closePath();
-            gfx.strokePath();
-
-            // Apron strings
-            gfx.lineStyle(1.2, COLORS.INK, 0.35);
-            this.wobbleLine(gfx, cx - 7, 33, cx - 13, 31, 1);
-            this.wobbleLine(gfx, cx + 7, 33, cx + 13, 31, 1);
+            gfx.fillStyle(opts.apronColor || 0xffffff, 0.85);
+            gfx.fillRoundedRect(cx - 7, bodyTop + 2, 14, 10, 3);
+            gfx.lineStyle(1.5, outline, 0.5);
+            gfx.strokeRoundedRect(cx - 7, bodyTop + 2, 14, 10, 3);
         }
 
-        // -- Arms (stick lines with little hands) --
-        gfx.lineStyle(2, COLORS.INK, 0.7);
-        this.wobbleLine(gfx, cx - 12, 34, cx - 18, 42, 1.5);
-        this.wobbleLine(gfx, cx + 12, 34, cx + 18, 42, 1.5);
-        // Hands — small circles
-        gfx.lineStyle(1.5, COLORS.INK, 0.6);
-        gfx.strokeCircle(cx - 18, 43, 2.5);
-        gfx.strokeCircle(cx + 18, 43, 2.5);
+        // -- Head (large circle ~50% of height) --
+        gfx.fillStyle(opts.skinColor, 1);
+        gfx.fillCircle(cx, headY, headR);
+        gfx.lineStyle(outlineW + 0.5, outline, 0.95);
+        gfx.strokeCircle(cx, headY, headR);
 
-        // -- Neck --
-        gfx.lineStyle(2, COLORS.INK, 0.6);
-        this.wobbleLine(gfx, cx, 28, cx, 22, 0.8);
+        // -- Hair (filled shapes, drawn over head) --
+        this.drawHair(gfx, cx, headY, headR, opts.hairStyle, opts.hairColor);
 
-        // -- Head (imperfect circle) --
-        // Light skin-tone fill
-        gfx.fillStyle(opts.skinColor, 0.3);
-        gfx.fillCircle(cx, 14, 13);
+        // -- Eyes (large anime eyes) --
+        const eyeSpacing = 6;
+        const eyeY = headY + 1;
+        const eyeW = 5;
+        const eyeH = 6;
 
-        gfx.lineStyle(2.2, COLORS.INK, 0.9);
-        this.wobbleCircle(gfx, cx, 14, 13, 20);
+        // Left eye
+        gfx.fillStyle(opts.eyeColor || 0x443322, 1);
+        gfx.fillEllipse(cx - eyeSpacing, eyeY, eyeW, eyeH);
+        gfx.lineStyle(1.8, outline, 0.9);
+        gfx.strokeEllipse(cx - eyeSpacing, eyeY, eyeW, eyeH);
 
-        // -- Eyes (simple dots) --
-        gfx.fillStyle(COLORS.INK_DARK, 0.9);
-        gfx.fillCircle(cx - 5, 12, 2);
-        gfx.fillCircle(cx + 5, 12, 2);
+        // Right eye
+        gfx.fillStyle(opts.eyeColor || 0x443322, 1);
+        gfx.fillEllipse(cx + eyeSpacing, eyeY, eyeW, eyeH);
+        gfx.lineStyle(1.8, outline, 0.9);
+        gfx.strokeEllipse(cx + eyeSpacing, eyeY, eyeW, eyeH);
 
-        // -- Mouth --
-        gfx.lineStyle(1.5, COLORS.INK, 0.6);
+        // Eye highlights (big white sparkle top-left, small secondary)
+        gfx.fillStyle(0xffffff, 0.95);
+        gfx.fillCircle(cx - eyeSpacing - 1, eyeY - 1.5, 1.8);
+        gfx.fillCircle(cx + eyeSpacing - 1, eyeY - 1.5, 1.8);
+        // Secondary smaller highlight
+        gfx.fillStyle(0xffffff, 0.7);
+        gfx.fillCircle(cx - eyeSpacing + 1.2, eyeY + 1.5, 0.8);
+        gfx.fillCircle(cx + eyeSpacing + 1.2, eyeY + 1.5, 0.8);
+
+        // Eyebrows — small dashes above eyes
+        gfx.lineStyle(1.5, outline, 0.6);
+        gfx.lineBetween(cx - eyeSpacing - 2, eyeY - 5, cx - eyeSpacing + 2, eyeY - 5);
+        gfx.lineBetween(cx + eyeSpacing - 2, eyeY - 5, cx + eyeSpacing + 2, eyeY - 5);
+
+        // -- Blush (soft pink circles on cheeks) --
+        gfx.fillStyle(0xff8899, 0.3);
+        gfx.fillCircle(cx - 10, eyeY + 3, 3);
+        gfx.fillCircle(cx + 10, eyeY + 3, 3);
+
+        // -- Mouth (tiny cute) --
         if (opts.smile) {
+            // Small "w" shape for cute smile
+            gfx.lineStyle(1.5, outline, 0.6);
             gfx.beginPath();
-            gfx.arc(cx, 17, 4, 0.3, Math.PI - 0.3, false);
+            gfx.moveTo(cx - 3, headY + 6);
+            gfx.lineTo(cx - 1, headY + 7.5);
+            gfx.lineTo(cx, headY + 6.5);
+            gfx.lineTo(cx + 1, headY + 7.5);
+            gfx.lineTo(cx + 3, headY + 6);
             gfx.strokePath();
         } else {
-            this.wobbleLine(gfx, cx - 3, 19, cx + 3, 19, 0.5);
+            // Tiny line mouth
+            gfx.lineStyle(1.5, outline, 0.5);
+            gfx.lineBetween(cx - 2, headY + 7, cx + 2, headY + 7);
         }
-
-        // -- Hair (scribble lines on top of head) --
-        this.drawHair(gfx, cx, opts.hairStyle, opts.hairColor);
     }
 
-    drawHair(gfx, cx, style, color) {
-        gfx.lineStyle(2, color, 0.7);
+    drawHair(gfx, cx, headY, headR, style, color) {
+        const outline = COLORS.INK;
+
+        gfx.fillStyle(color, 1);
+        gfx.lineStyle(2, outline, 0.8);
 
         switch (style) {
-            case 'neat':
-                // Short lines on top
-                for (let i = -10; i <= 10; i += 3) {
-                    this.wobbleLine(gfx, cx + i, 5, cx + i + (Math.random() - 0.5) * 3, -1, 1);
-                }
-                break;
-
-            case 'curly':
-                // Curly scribble loops
-                for (let i = 0; i < 6; i++) {
-                    const angle = (i / 6) * Math.PI + 0.2;
-                    const bx = cx + Math.cos(angle) * 11;
-                    const by = 8 - Math.sin(angle) * 9;
-                    gfx.beginPath();
-                    gfx.arc(bx, by, 4 + Math.random() * 2, 0, Math.PI * 1.8);
-                    gfx.strokePath();
-                }
-                break;
-
-            case 'spiky':
-                // Spiky zig-zag lines
+            case 'neat': {
+                // Smooth cap covering top of head
                 gfx.beginPath();
-                gfx.moveTo(cx - 12, 6);
-                for (let i = -10; i <= 10; i += 5) {
-                    gfx.lineTo(cx + i + (Math.random() - 0.5) * 2, -4 - Math.random() * 6);
-                    gfx.lineTo(cx + i + 3, 5 + (Math.random() - 0.5) * 2);
-                }
+                gfx.arc(cx, headY, headR + 1, Math.PI, 0, false);
+                gfx.lineTo(cx + headR + 1, headY - 2);
+                gfx.arc(cx, headY, headR - 3, 0, Math.PI, true);
+                gfx.closePath();
+                gfx.fillPath();
                 gfx.strokePath();
                 break;
-
-            case 'ponytail':
-                // Hair on top + ponytail line
-                for (let i = -10; i <= 8; i += 3) {
-                    this.wobbleLine(gfx, cx + i, 5, cx + i, 0, 1);
+            }
+            case 'curly': {
+                // Bumpy rounded shapes on top
+                const bumps = 6;
+                gfx.beginPath();
+                gfx.moveTo(cx - headR, headY);
+                for (let i = 0; i < bumps; i++) {
+                    const angle = Math.PI + (i / bumps) * Math.PI;
+                    const nextAngle = Math.PI + ((i + 1) / bumps) * Math.PI;
+                    const mx = cx + Math.cos((angle + nextAngle) / 2) * (headR + 4);
+                    const my = headY + Math.sin((angle + nextAngle) / 2) * (headR + 4);
+                    const ex = cx + Math.cos(nextAngle) * headR;
+                    const ey = headY + Math.sin(nextAngle) * headR;
+                    gfx.lineTo(mx, my);
+                    gfx.lineTo(ex, ey);
                 }
+                gfx.closePath();
+                gfx.fillPath();
+                gfx.strokePath();
+                break;
+            }
+            case 'spiky': {
+                // Sharp triangular spikes on top
+                gfx.beginPath();
+                gfx.moveTo(cx - headR, headY - 2);
+                gfx.lineTo(cx - 10, headY - headR - 8);
+                gfx.lineTo(cx - 5, headY - 4);
+                gfx.lineTo(cx - 2, headY - headR - 12);
+                gfx.lineTo(cx + 2, headY - 2);
+                gfx.lineTo(cx + 6, headY - headR - 10);
+                gfx.lineTo(cx + 10, headY - 3);
+                gfx.lineTo(cx + headR, headY - 2);
+                gfx.arc(cx, headY, headR - 3, -0.1, Math.PI + 0.1, true);
+                gfx.closePath();
+                gfx.fillPath();
+                gfx.strokePath();
+                break;
+            }
+            case 'ponytail': {
+                // Smooth cap + flowing ponytail shape
+                gfx.beginPath();
+                gfx.arc(cx, headY, headR + 1, Math.PI, 0, false);
+                gfx.lineTo(cx + headR + 1, headY - 2);
+                gfx.arc(cx, headY, headR - 3, 0, Math.PI, true);
+                gfx.closePath();
+                gfx.fillPath();
+                gfx.strokePath();
                 // Ponytail
-                this.wobbleLine(gfx, cx + 10, 5, cx + 16, 10, 1.5);
-                this.wobbleLine(gfx, cx + 16, 10, cx + 15, 22, 2);
-                gfx.strokeCircle(cx + 15, 23, 3);
+                gfx.fillStyle(color, 1);
+                gfx.beginPath();
+                gfx.moveTo(cx + headR - 2, headY - 5);
+                gfx.lineTo(cx + headR + 6, headY + 2);
+                gfx.lineTo(cx + headR + 8, headY + 18);
+                gfx.lineTo(cx + headR + 3, headY + 20);
+                gfx.lineTo(cx + headR + 1, headY + 5);
+                gfx.lineTo(cx + headR - 2, headY);
+                gfx.closePath();
+                gfx.fillPath();
+                gfx.strokePath();
                 break;
-
-            case 'bun':
-                // Hair lines + bun circle on top
-                for (let i = -10; i <= 10; i += 4) {
-                    this.wobbleLine(gfx, cx + i, 5, cx + i, 1, 0.8);
-                }
-                this.wobbleCircle(gfx, cx, -2, 6, 12);
+            }
+            case 'bun': {
+                // Cap + circle bun on top
+                gfx.beginPath();
+                gfx.arc(cx, headY, headR + 1, Math.PI, 0, false);
+                gfx.lineTo(cx + headR + 1, headY - 2);
+                gfx.arc(cx, headY, headR - 3, 0, Math.PI, true);
+                gfx.closePath();
+                gfx.fillPath();
+                gfx.strokePath();
+                // Bun circle on top
+                gfx.fillStyle(color, 1);
+                gfx.fillCircle(cx, headY - headR - 3, 6);
+                gfx.lineStyle(2, outline, 0.8);
+                gfx.strokeCircle(cx, headY - headR - 3, 6);
                 break;
-
-            case 'mohawk':
-                // Tall lines in center
-                for (let i = -3; i <= 3; i += 2) {
-                    this.wobbleLine(gfx, cx + i, 4, cx + i + (Math.random() - 0.5) * 2, -8, 1.5);
-                }
+            }
+            case 'mohawk': {
+                // Tall strip on top center
+                gfx.beginPath();
+                gfx.moveTo(cx - 4, headY - headR + 3);
+                gfx.lineTo(cx - 3, headY - headR - 12);
+                gfx.lineTo(cx, headY - headR - 14);
+                gfx.lineTo(cx + 3, headY - headR - 12);
+                gfx.lineTo(cx + 4, headY - headR + 3);
+                gfx.closePath();
+                gfx.fillPath();
+                gfx.strokePath();
                 break;
-
-            case 'long':
-                // Long flowing lines on sides
-                for (let i = -10; i <= 10; i += 3) {
-                    this.wobbleLine(gfx, cx + i, 5, cx + i, 0, 0.8);
-                }
-                // Long sides
-                for (let i = 0; i < 3; i++) {
-                    this.wobbleLine(gfx, cx - 13 + i, 6, cx - 15 + i, 30, 2);
-                    this.wobbleLine(gfx, cx + 11 + i, 6, cx + 13 + i, 30, 2);
-                }
+            }
+            case 'long': {
+                // Flowing sides + cap
+                gfx.beginPath();
+                gfx.arc(cx, headY, headR + 1, Math.PI, 0, false);
+                gfx.lineTo(cx + headR + 1, headY - 2);
+                gfx.arc(cx, headY, headR - 3, 0, Math.PI, true);
+                gfx.closePath();
+                gfx.fillPath();
+                gfx.strokePath();
+                // Left flowing side
+                gfx.fillStyle(color, 1);
+                gfx.beginPath();
+                gfx.moveTo(cx - headR, headY - 4);
+                gfx.lineTo(cx - headR - 3, headY - 2);
+                gfx.lineTo(cx - headR - 2, headY + 22);
+                gfx.lineTo(cx - headR + 2, headY + 22);
+                gfx.lineTo(cx - headR + 1, headY);
+                gfx.closePath();
+                gfx.fillPath();
+                gfx.strokePath();
+                // Right flowing side
+                gfx.beginPath();
+                gfx.moveTo(cx + headR, headY - 4);
+                gfx.lineTo(cx + headR + 3, headY - 2);
+                gfx.lineTo(cx + headR + 2, headY + 22);
+                gfx.lineTo(cx + headR - 2, headY + 22);
+                gfx.lineTo(cx + headR - 1, headY);
+                gfx.closePath();
+                gfx.fillPath();
+                gfx.strokePath();
                 break;
-
-            case 'buzz':
-                // Very short dots/dashes
-                gfx.lineStyle(1.5, color, 0.5);
-                for (let i = -10; i <= 10; i += 3) {
-                    for (let j = 0; j < 2; j++) {
-                        const hx = cx + i + (Math.random() - 0.5) * 2;
-                        const hy = 4 - j * 3 + (Math.random() - 0.5);
-                        gfx.beginPath();
-                        gfx.moveTo(hx, hy);
-                        gfx.lineTo(hx + 1.5, hy - 1);
-                        gfx.strokePath();
-                    }
-                }
+            }
+            case 'buzz': {
+                // Very short cap barely above head
+                gfx.beginPath();
+                gfx.arc(cx, headY, headR + 0.5, Math.PI + 0.2, -0.2, false);
+                gfx.arc(cx, headY, headR - 4, -0.2, Math.PI + 0.2, true);
+                gfx.closePath();
+                gfx.fillPath();
+                gfx.strokePath();
                 break;
+            }
         }
     }
 
@@ -298,69 +313,81 @@ class BootScene extends Phaser.Scene {
         // Keep a default 'customer' texture too (first variant)
         this.textures.addImage('customer', this.textures.get('customer0').getSourceImage());
 
-        // Table (hand-drawn wobbly)
+        // Table — cute rounded rectangle with thick outline
         const tableGfx = this.add.graphics();
-        // Table legs — wobbly lines
-        tableGfx.lineStyle(2.5, COLORS.INK, 0.6);
-        this.wobbleLine(tableGfx, 13, 28, 11, 42, 1.5);
-        this.wobbleLine(tableGfx, 55, 28, 57, 42, 1.5);
-        // Table top — wobbly rectangle
-        tableGfx.fillStyle(COLORS.TABLE, 0.2);
-        tableGfx.fillRect(4, 10, 60, 22);
-        tableGfx.lineStyle(2.5, COLORS.INK, 0.8);
-        // top edge (draw twice for sketchy look)
-        this.wobbleLine(tableGfx, 4, 10, 64, 10, 1.5);
-        this.wobbleLine(tableGfx, 3, 11, 65, 11, 1);
-        // bottom edge
-        this.wobbleLine(tableGfx, 4, 32, 64, 32, 1.5);
-        // sides
-        this.wobbleLine(tableGfx, 4, 10, 4, 32, 1);
-        this.wobbleLine(tableGfx, 64, 10, 64, 32, 1);
+        // Table top fill
+        tableGfx.fillStyle(COLORS.TABLE, 1);
+        tableGfx.fillRoundedRect(4, 8, 60, 24, 6);
+        // Cute tablecloth stripe
+        tableGfx.fillStyle(0xffe0b2, 0.6);
+        tableGfx.fillRoundedRect(8, 14, 52, 4, 2);
+        // Table legs
+        tableGfx.fillStyle(COLORS.TABLE, 1);
+        tableGfx.fillRoundedRect(12, 30, 6, 14, 2);
+        tableGfx.fillRoundedRect(50, 30, 6, 14, 2);
+        // Outlines
+        tableGfx.lineStyle(2.5, COLORS.INK, 0.9);
+        tableGfx.strokeRoundedRect(4, 8, 60, 24, 6);
+        tableGfx.strokeRoundedRect(12, 30, 6, 14, 2);
+        tableGfx.strokeRoundedRect(50, 30, 6, 14, 2);
         tableGfx.generateTexture('table', 68, 48);
         tableGfx.destroy();
 
-        // Chair (simple doodle)
+        // Chair — small rounded square with cushion fill
         const chairGfx = this.add.graphics();
-        chairGfx.lineStyle(2, COLORS.INK, 0.7);
-        // Seat — wobbly rectangle
-        this.wobbleLine(chairGfx, 3, 8, 23, 8, 1);
-        this.wobbleLine(chairGfx, 3, 20, 23, 20, 1);
-        this.wobbleLine(chairGfx, 3, 8, 3, 20, 1);
-        this.wobbleLine(chairGfx, 23, 8, 23, 20, 1);
-        // Light fill
-        chairGfx.fillStyle(0xcc4444, 0.2);
-        chairGfx.fillRect(4, 9, 19, 11);
+        // Cushion
+        chairGfx.fillStyle(COLORS.CHAIR, 1);
+        chairGfx.fillRoundedRect(3, 6, 20, 14, 5);
         // Legs
-        chairGfx.lineStyle(1.5, COLORS.INK, 0.5);
-        this.wobbleLine(chairGfx, 5, 20, 4, 26, 1);
-        this.wobbleLine(chairGfx, 21, 20, 22, 26, 1);
+        chairGfx.fillStyle(0x8d6e63, 1);
+        chairGfx.fillRoundedRect(5, 18, 4, 8, 2);
+        chairGfx.fillRoundedRect(17, 18, 4, 8, 2);
+        // Outlines
+        chairGfx.lineStyle(2, COLORS.INK, 0.85);
+        chairGfx.strokeRoundedRect(3, 6, 20, 14, 5);
+        chairGfx.strokeRoundedRect(5, 18, 4, 8, 2);
+        chairGfx.strokeRoundedRect(17, 18, 4, 8, 2);
         chairGfx.generateTexture('chair', 26, 28);
         chairGfx.destroy();
 
-        // Food plate (hand-drawn circle)
+        // Food plate — clean circle with inner ring
         const plateGfx = this.add.graphics();
-        plateGfx.lineStyle(1.5, COLORS.INK, 0.5);
-        this.wobbleCircle(plateGfx, 12, 12, 11, 16);
-        // Inner circle
-        plateGfx.lineStyle(1, COLORS.PENCIL, 0.3);
-        this.wobbleCircle(plateGfx, 12, 12, 7, 12);
+        plateGfx.fillStyle(0xffffff, 1);
+        plateGfx.fillCircle(12, 12, 11);
+        plateGfx.lineStyle(2, COLORS.INK, 0.7);
+        plateGfx.strokeCircle(12, 12, 11);
+        // Inner ring
+        plateGfx.lineStyle(1, COLORS.PENCIL, 0.4);
+        plateGfx.strokeCircle(12, 12, 7);
         plateGfx.generateTexture('plate', 24, 24);
         plateGfx.destroy();
 
-        // Order bubble (hand-drawn speech bubble)
+        // Order bubble — clean rounded rectangle with speech tail
         const bubbleGfx = this.add.graphics();
-        bubbleGfx.fillStyle(0xffffff, 0.8);
-        bubbleGfx.fillRoundedRect(1, 1, 38, 34, 6);
-        bubbleGfx.lineStyle(2, COLORS.INK, 0.7);
-        // Wobbly rectangle for bubble
-        this.wobbleLine(bubbleGfx, 2, 2, 38, 2, 1.5);
-        this.wobbleLine(bubbleGfx, 38, 2, 38, 34, 1.5);
-        this.wobbleLine(bubbleGfx, 38, 34, 2, 34, 1.5);
-        this.wobbleLine(bubbleGfx, 2, 34, 2, 2, 1.5);
-        // Tail
-        bubbleGfx.lineStyle(2, COLORS.INK, 0.7);
-        this.wobbleLine(bubbleGfx, 12, 34, 8, 44, 1);
-        this.wobbleLine(bubbleGfx, 20, 34, 8, 44, 1);
+        // Fill
+        bubbleGfx.fillStyle(0xffffff, 0.95);
+        bubbleGfx.fillRoundedRect(1, 1, 38, 34, 8);
+        // Outline
+        bubbleGfx.lineStyle(2.5, COLORS.INK, 0.85);
+        bubbleGfx.strokeRoundedRect(1, 1, 38, 34, 8);
+        // Speech bubble tail (filled triangle)
+        bubbleGfx.fillStyle(0xffffff, 0.95);
+        bubbleGfx.beginPath();
+        bubbleGfx.moveTo(12, 34);
+        bubbleGfx.lineTo(8, 44);
+        bubbleGfx.lineTo(20, 34);
+        bubbleGfx.closePath();
+        bubbleGfx.fillPath();
+        // Tail outline
+        bubbleGfx.lineStyle(2.5, COLORS.INK, 0.85);
+        bubbleGfx.beginPath();
+        bubbleGfx.moveTo(12, 34);
+        bubbleGfx.lineTo(8, 44);
+        bubbleGfx.lineTo(20, 34);
+        bubbleGfx.strokePath();
+        // Cover the tail-bubble seam with white
+        bubbleGfx.fillStyle(0xffffff, 1);
+        bubbleGfx.fillRect(13, 32, 6, 4);
         bubbleGfx.generateTexture('bubble', 40, 48);
         bubbleGfx.destroy();
 

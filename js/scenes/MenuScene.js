@@ -12,56 +12,60 @@ class MenuScene extends Phaser.Scene {
         // Stop any music from previous game
         musicManager.stop();
 
-        // Background — notebook paper
-        this.add.rectangle(cx, cy, GAME_WIDTH, GAME_HEIGHT, COLORS.PAPER);
+        // Background — soft pastel gradient layers
+        this.add.rectangle(cx, cy, GAME_WIDTH, GAME_HEIGHT, 0xf3e5f5);
+        this.add.rectangle(cx, cy - 80, GAME_WIDTH, 300, 0xede7f6, 0.6);
+        this.add.rectangle(cx, cy + 150, GAME_WIDTH, 200, 0xfce4ec, 0.4);
 
-        // Draw notebook paper background
-        this.drawNotebookBackground();
+        // Scattered cute decorations (stars, hearts, sparkles)
+        const decoGfx = this.add.graphics();
+        this.drawAnimeSparkle(decoGfx, 120, 140, 8, 0xffd740);
+        this.drawAnimeSparkle(decoGfx, 780, 100, 6, 0xff80ab);
+        this.drawAnimeSparkle(decoGfx, 100, 400, 5, 0xb388ff);
+        this.drawAnimeSparkle(decoGfx, 800, 420, 7, 0xffd740);
+        this.drawAnimeSparkle(decoGfx, 150, 530, 4, 0x80d8ff);
+        this.drawAnimeSparkle(decoGfx, 760, 530, 5, 0xff80ab);
+        // Hearts
+        this.drawAnimeHeart(decoGfx, 90, 280, 10, 0xff80ab);
+        this.drawAnimeHeart(decoGfx, 810, 300, 8, 0xce93d8);
+        // Stars
+        this.drawAnimeStar(decoGfx, 180, 180, 12, 0xffd740);
+        this.drawAnimeStar(decoGfx, 720, 160, 10, 0xffd740);
+        this.drawAnimeStar(decoGfx, 130, 480, 8, 0xfff176);
+        this.drawAnimeStar(decoGfx, 770, 480, 9, 0xfff176);
 
-        // Semi-transparent overlay so text is readable
-        this.add.rectangle(cx, cy, GAME_WIDTH, GAME_HEIGHT, 0xfff8e7, 0.3);
-
-        // Title — handwriting style with slight rotation
+        // Title — bright and fun
         const title = this.add.text(cx, 70, 'Restaurant Rush!', {
             fontSize: '44px',
             fontFamily: "'Comic Sans MS', 'Chalkboard SE', sans-serif",
-            color: '#333333',
-            stroke: '#fff8e7',
-            strokeThickness: 4,
+            color: '#7e57c2',
+            stroke: '#ffffff',
+            strokeThickness: 5,
+            fontStyle: 'bold',
         }).setOrigin(0.5);
-        title.setAngle(-1.5);
 
-        // Doodle underline under title
-        const titleGfx = this.add.graphics();
-        titleGfx.lineStyle(2.5, 0x333333, 0.6);
-        titleGfx.beginPath();
-        titleGfx.moveTo(cx - 160, 94);
-        for (let x = cx - 160; x <= cx + 160; x += 5) {
-            titleGfx.lineTo(x + (Math.random() - 0.5) * 2, 94 + (Math.random() - 0.5) * 2);
-        }
-        titleGfx.strokePath();
-        // Second line for sketchy effect
-        titleGfx.lineStyle(1.5, 0x333333, 0.3);
-        titleGfx.beginPath();
-        titleGfx.moveTo(cx - 155, 96);
-        for (let x = cx - 155; x <= cx + 155; x += 5) {
-            titleGfx.lineTo(x + (Math.random() - 0.5) * 2, 96 + (Math.random() - 0.5) * 2);
-        }
-        titleGfx.strokePath();
+        // Sparkle decorations next to title
+        const titleDecoGfx = this.add.graphics();
+        this.drawAnimeSparkle(titleDecoGfx, cx - 180, 65, 8, 0xffd740);
+        this.drawAnimeSparkle(titleDecoGfx, cx + 180, 65, 8, 0xffd740);
+        this.drawAnimeSparkle(titleDecoGfx, cx - 160, 80, 4, 0xff80ab);
+        this.drawAnimeSparkle(titleDecoGfx, cx + 160, 80, 4, 0xff80ab);
+
+        // Clean underline
+        const underGfx = this.add.graphics();
+        underGfx.fillStyle(0xffd740, 0.6);
+        underGfx.fillRoundedRect(cx - 155, 92, 310, 4, 2);
 
         // Subtitle
         this.add.text(cx, 120, 'Serve customers, earn money, grow your restaurant!', {
             fontSize: '16px',
             fontFamily: "'Comic Sans MS', 'Chalkboard SE', sans-serif",
-            color: '#555555',
+            color: '#9575cd',
         }).setOrigin(0.5);
 
-        // Play button — doodle box
+        // Play button — cute rounded pastel shape
         const playBtnGfx = this.add.graphics();
-        playBtnGfx.fillStyle(0x55aa55, 0.2);
-        playBtnGfx.fillRoundedRect(cx - 110, 150, 220, 50, 4);
-        playBtnGfx.lineStyle(2.5, 0x333333, 0.7);
-        this.drawWobbleRect(playBtnGfx, cx - 110, 150, 220, 50);
+        this.drawCuteButton(playBtnGfx, cx - 110, 150, 220, 50, 0x81c784, 0.8);
 
         const playBtn = this.add.rectangle(cx, 175, 220, 50, 0xffffff, 0)
             .setInteractive({ useHandCursor: true });
@@ -69,24 +73,19 @@ class MenuScene extends Phaser.Scene {
         this.add.text(cx, 175, 'PLAY', {
             fontSize: '28px',
             fontFamily: "'Comic Sans MS', 'Chalkboard SE', sans-serif",
-            color: '#333333',
-            stroke: '#fff8e7',
-            strokeThickness: 2,
+            color: '#ffffff',
+            stroke: '#2e7d32',
+            strokeThickness: 3,
+            fontStyle: 'bold',
         }).setOrigin(0.5);
 
         playBtn.on('pointerover', () => {
             playBtnGfx.clear();
-            playBtnGfx.fillStyle(0x55aa55, 0.35);
-            playBtnGfx.fillRoundedRect(cx - 110, 150, 220, 50, 4);
-            playBtnGfx.lineStyle(2.5, 0x333333, 0.8);
-            this.drawWobbleRect(playBtnGfx, cx - 110, 150, 220, 50);
+            this.drawCuteButton(playBtnGfx, cx - 110, 150, 220, 50, 0x66bb6a, 0.95);
         });
         playBtn.on('pointerout', () => {
             playBtnGfx.clear();
-            playBtnGfx.fillStyle(0x55aa55, 0.2);
-            playBtnGfx.fillRoundedRect(cx - 110, 150, 220, 50, 4);
-            playBtnGfx.lineStyle(2.5, 0x333333, 0.7);
-            this.drawWobbleRect(playBtnGfx, cx - 110, 150, 220, 50);
+            this.drawCuteButton(playBtnGfx, cx - 110, 150, 220, 50, 0x81c784, 0.8);
         });
         playBtn.on('pointerdown', () => {
             this.scene.start('CutsceneScene', {
@@ -104,9 +103,8 @@ class MenuScene extends Phaser.Scene {
         this.add.text(cx, musicY, 'Choose Game Music:', {
             fontSize: '16px',
             fontFamily: "'Comic Sans MS', sans-serif",
-            color: '#555555',
-            stroke: '#fff8e7',
-            strokeThickness: 1,
+            color: '#9575cd',
+            fontStyle: 'bold',
         }).setOrigin(0.5);
 
         this.gameTrackButtons = [];
@@ -115,14 +113,16 @@ class MenuScene extends Phaser.Scene {
             const y = musicY + 28 + i * 30;
             const isActive = key === this.selectedGameTrack;
 
-            const bg = this.add.rectangle(cx, y, 280, 26, isActive ? 0xaaccee : 0xeee8d5, 0.5)
-                .setStrokeStyle(isActive ? 2 : 1, isActive ? 0x4488cc : 0x999999)
+            const bg = this.add.rectangle(cx, y, 280, 26, isActive ? 0xce93d8 : 0xe1bee7, 0.5)
+                .setStrokeStyle(isActive ? 2 : 1, isActive ? 0x7b1fa2 : 0xba68c8)
                 .setInteractive({ useHandCursor: true });
+
+            bg.setData('radius', 8);
 
             const label = this.add.text(cx, y, `${track.name}${isActive ? ' *' : ''}`, {
                 fontSize: '14px',
                 fontFamily: "'Comic Sans MS', sans-serif",
-                color: isActive ? '#335588' : '#666666',
+                color: isActive ? '#4a148c' : '#7e57c2',
             }).setOrigin(0.5);
 
             // Preview on click
@@ -141,8 +141,8 @@ class MenuScene extends Phaser.Scene {
                 this.refreshMusicButtons();
             });
 
-            bg.on('pointerover', () => { if (key !== this.selectedGameTrack) bg.setFillStyle(0xddddcc, 0.6); });
-            bg.on('pointerout', () => { if (key !== this.selectedGameTrack) bg.setFillStyle(0xeee8d5, 0.5); });
+            bg.on('pointerover', () => { if (key !== this.selectedGameTrack) bg.setFillStyle(0xd1c4e9, 0.6); });
+            bg.on('pointerout', () => { if (key !== this.selectedGameTrack) bg.setFillStyle(0xe1bee7, 0.5); });
 
             this.gameTrackButtons.push({ key, bg, label });
         });
@@ -150,7 +150,7 @@ class MenuScene extends Phaser.Scene {
         this.add.text(cx, musicY + 28 + GAME_MUSIC_OPTIONS.length * 30 + 8, '(click to preview)', {
             fontSize: '11px',
             fontFamily: "'Comic Sans MS', sans-serif",
-            color: '#999999',
+            color: '#ba68c8',
         }).setOrigin(0.5);
 
         // Instructions
@@ -166,7 +166,7 @@ class MenuScene extends Phaser.Scene {
             this.add.text(cx, instrY + i * 28, text, {
                 fontSize: '14px',
                 fontFamily: "'Comic Sans MS', 'Chalkboard SE', sans-serif",
-                color: '#666666',
+                color: '#9575cd',
             }).setOrigin(0.5);
         });
 
@@ -184,177 +184,66 @@ class MenuScene extends Phaser.Scene {
     refreshMusicButtons() {
         for (const btn of this.gameTrackButtons) {
             const isActive = btn.key === this.selectedGameTrack;
-            btn.bg.setFillStyle(isActive ? 0xaaccee : 0xeee8d5, 0.5);
-            btn.bg.setStrokeStyle(isActive ? 2 : 1, isActive ? 0x4488cc : 0x999999);
+            btn.bg.setFillStyle(isActive ? 0xce93d8 : 0xe1bee7, 0.5);
+            btn.bg.setStrokeStyle(isActive ? 2 : 1, isActive ? 0x7b1fa2 : 0xba68c8);
             btn.label.setText(`${MUSIC_TRACKS[btn.key].name}${isActive ? ' *' : ''}`);
-            btn.label.setColor(isActive ? '#335588' : '#666666');
+            btn.label.setColor(isActive ? '#4a148c' : '#7e57c2');
         }
     }
 
-    // Helper: draw a wobbly rectangle
-    drawWobbleRect(gfx, x, y, w, h) {
-        const wb = 1.5;
+    // Helper: draw a cute rounded button
+    drawCuteButton(gfx, x, y, w, h, color, alpha) {
+        gfx.fillStyle(color, alpha);
+        gfx.fillRoundedRect(x, y, w, h, 14);
+        gfx.lineStyle(2.5, 0x443355, 0.6);
+        gfx.strokeRoundedRect(x, y, w, h, 14);
+    }
+
+    // Helper: draw sparkle (4-pointed star)
+    drawAnimeSparkle(gfx, x, y, size, color) {
+        gfx.fillStyle(color, 0.6);
         gfx.beginPath();
-        gfx.moveTo(x + (Math.random() - 0.5) * wb, y + (Math.random() - 0.5) * wb);
-        // Top edge
-        for (let i = 0; i <= 8; i++) {
-            gfx.lineTo(x + (w * i / 8) + (Math.random() - 0.5) * wb, y + (Math.random() - 0.5) * wb);
-        }
-        // Right edge
-        for (let i = 0; i <= 6; i++) {
-            gfx.lineTo(x + w + (Math.random() - 0.5) * wb, y + (h * i / 6) + (Math.random() - 0.5) * wb);
-        }
-        // Bottom edge
-        for (let i = 8; i >= 0; i--) {
-            gfx.lineTo(x + (w * i / 8) + (Math.random() - 0.5) * wb, y + h + (Math.random() - 0.5) * wb);
-        }
-        // Left edge
-        for (let i = 6; i >= 0; i--) {
-            gfx.lineTo(x + (Math.random() - 0.5) * wb, y + (h * i / 6) + (Math.random() - 0.5) * wb);
-        }
+        gfx.moveTo(x, y - size);
+        gfx.lineTo(x + size * 0.3, y - size * 0.3);
+        gfx.lineTo(x + size, y);
+        gfx.lineTo(x + size * 0.3, y + size * 0.3);
+        gfx.lineTo(x, y + size);
+        gfx.lineTo(x - size * 0.3, y + size * 0.3);
+        gfx.lineTo(x - size, y);
+        gfx.lineTo(x - size * 0.3, y - size * 0.3);
         gfx.closePath();
-        gfx.strokePath();
+        gfx.fillPath();
     }
 
-    drawNotebookBackground() {
-        const gfx = this.add.graphics();
-
-        // Blue horizontal lines (notebook paper)
-        gfx.lineStyle(1, COLORS.PAPER_LINES, 0.2);
-        for (let y = 24; y < GAME_HEIGHT; y += 24) {
-            gfx.lineBetween(0, y, GAME_WIDTH, y);
-        }
-
-        // Red margin line on the left
-        gfx.lineStyle(1.5, COLORS.MARGIN_RED, 0.3);
-        gfx.lineBetween(70, 0, 70, GAME_HEIGHT);
-
-        // Pen border around edges — sketchy double line
-        gfx.lineStyle(2, COLORS.INK, 0.3);
-        this.drawWobbleRect(gfx, 8, 8, GAME_WIDTH - 16, GAME_HEIGHT - 16);
-        gfx.lineStyle(1, COLORS.INK, 0.15);
-        this.drawWobbleRect(gfx, 12, 12, GAME_WIDTH - 24, GAME_HEIGHT - 24);
-
-        // Doodle food items scattered around
-        const doodleItems = [
-            { x: 120, y: 160, draw: (g) => this.drawDoodleBurger(g) },
-            { x: 780, y: 120, draw: (g) => this.drawDoodlePizza(g) },
-            { x: 100, y: 380, draw: (g) => this.drawDoodleStar(g) },
-            { x: 800, y: 400, draw: (g) => this.drawDoodleHeart(g) },
-            { x: 150, y: 520, draw: (g) => this.drawDoodleCoffee(g) },
-            { x: 760, y: 520, draw: (g) => this.drawDoodleFork(g) },
-        ];
-
-        for (const item of doodleItems) {
-            const ig = this.add.graphics();
-            ig.setPosition(item.x, item.y);
-            item.draw(ig);
-        }
-    }
-
-    drawDoodleBurger(gfx) {
-        gfx.lineStyle(1.5, COLORS.INK, 0.25);
-        // Top bun
+    // Helper: draw a filled heart
+    drawAnimeHeart(gfx, x, y, size, color) {
+        gfx.fillStyle(color, 0.4);
         gfx.beginPath();
-        gfx.arc(0, -5, 15, Math.PI, 0);
-        gfx.strokePath();
-        // Patty
-        gfx.beginPath();
-        gfx.moveTo(-15, -2);
-        gfx.lineTo(15, -2);
-        gfx.strokePath();
-        // Bottom bun
-        gfx.beginPath();
-        gfx.moveTo(-14, 0);
-        gfx.lineTo(-14, 5);
-        gfx.lineTo(14, 5);
-        gfx.lineTo(14, 0);
-        gfx.strokePath();
-    }
-
-    drawDoodlePizza(gfx) {
-        gfx.lineStyle(1.5, COLORS.INK, 0.25);
-        // Triangle slice
-        gfx.beginPath();
-        gfx.moveTo(0, -15);
-        gfx.lineTo(-12, 10);
-        gfx.lineTo(12, 10);
+        gfx.moveTo(x, y + size * 0.6);
+        gfx.lineTo(x - size, y - size * 0.2);
+        gfx.arc(x - size * 0.5, y - size * 0.5, size * 0.55, Math.PI * 0.8, 0, false);
+        gfx.arc(x + size * 0.5, y - size * 0.5, size * 0.55, Math.PI, Math.PI * 0.2, false);
+        gfx.lineTo(x + size, y - size * 0.2);
         gfx.closePath();
-        gfx.strokePath();
-        // Pepperoni dots
-        gfx.fillStyle(COLORS.INK, 0.15);
-        gfx.fillCircle(-3, 0, 3);
-        gfx.fillCircle(4, 4, 2.5);
+        gfx.fillPath();
     }
 
-    drawDoodleStar(gfx) {
-        gfx.lineStyle(1.5, COLORS.INK, 0.2);
+    // Helper: draw a filled 5-pointed star
+    drawAnimeStar(gfx, x, y, r, color) {
+        gfx.fillStyle(color, 0.4);
         gfx.beginPath();
         for (let i = 0; i < 5; i++) {
-            const outerAngle = (i * 2 * Math.PI / 5) - Math.PI / 2;
-            const innerAngle = outerAngle + Math.PI / 5;
-            const ox = Math.cos(outerAngle) * 14;
-            const oy = Math.sin(outerAngle) * 14;
-            const ix = Math.cos(innerAngle) * 6;
-            const iy = Math.sin(innerAngle) * 6;
+            const oAngle = (i * 2 * Math.PI / 5) - Math.PI / 2;
+            const iAngle = oAngle + Math.PI / 5;
+            const ox = x + Math.cos(oAngle) * r;
+            const oy = y + Math.sin(oAngle) * r;
+            const ix = x + Math.cos(iAngle) * (r * 0.4);
+            const iy = y + Math.sin(iAngle) * (r * 0.4);
             if (i === 0) gfx.moveTo(ox, oy);
             else gfx.lineTo(ox, oy);
             gfx.lineTo(ix, iy);
         }
         gfx.closePath();
-        gfx.strokePath();
-    }
-
-    drawDoodleHeart(gfx) {
-        gfx.lineStyle(1.5, COLORS.INK, 0.2);
-        gfx.beginPath();
-        gfx.moveTo(0, 4);
-        gfx.splineTo([-10, -4, -12, -12, -6, -14, 0, -8]);
-        gfx.moveTo(0, 4);
-        gfx.splineTo([10, -4, 12, -12, 6, -14, 0, -8]);
-        gfx.strokePath();
-    }
-
-    drawDoodleCoffee(gfx) {
-        gfx.lineStyle(1.5, COLORS.INK, 0.2);
-        // Cup
-        gfx.beginPath();
-        gfx.moveTo(-8, -5);
-        gfx.lineTo(-6, 8);
-        gfx.lineTo(6, 8);
-        gfx.lineTo(8, -5);
-        gfx.closePath();
-        gfx.strokePath();
-        // Handle
-        gfx.beginPath();
-        gfx.arc(10, 2, 5, -Math.PI / 2, Math.PI / 2);
-        gfx.strokePath();
-        // Steam
-        gfx.beginPath();
-        gfx.moveTo(-2, -7);
-        gfx.lineTo(-3, -12);
-        gfx.lineTo(-1, -15);
-        gfx.strokePath();
-        gfx.beginPath();
-        gfx.moveTo(3, -7);
-        gfx.lineTo(2, -13);
-        gfx.lineTo(4, -16);
-        gfx.strokePath();
-    }
-
-    drawDoodleFork(gfx) {
-        gfx.lineStyle(1.5, COLORS.INK, 0.2);
-        // Handle
-        gfx.beginPath();
-        gfx.moveTo(0, 12);
-        gfx.lineTo(0, -2);
-        gfx.strokePath();
-        // Tines
-        for (let i = -2; i <= 2; i++) {
-            gfx.beginPath();
-            gfx.moveTo(i * 3, -2);
-            gfx.lineTo(i * 3, -12);
-            gfx.strokePath();
-        }
+        gfx.fillPath();
     }
 }

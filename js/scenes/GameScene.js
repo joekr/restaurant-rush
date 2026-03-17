@@ -55,68 +55,7 @@ class GameScene extends Phaser.Scene {
         this.time.delayedCall(1000, this.spawnCustomer, [], this);
     }
 
-    // --- Doodle drawing helpers ---
-
-    wobbleLine(gfx, x1, y1, x2, y2, wobble) {
-        wobble = wobble || 1.5;
-        const steps = Math.max(3, Math.floor(Math.sqrt((x2 - x1) ** 2 + (y2 - y1) ** 2) / 6));
-        gfx.beginPath();
-        gfx.moveTo(x1 + (Math.random() - 0.5) * wobble, y1 + (Math.random() - 0.5) * wobble);
-        for (let i = 1; i <= steps; i++) {
-            const t = i / steps;
-            const wx = x1 + (x2 - x1) * t + (Math.random() - 0.5) * wobble;
-            const wy = y1 + (y2 - y1) * t + (Math.random() - 0.5) * wobble;
-            gfx.lineTo(wx, wy);
-        }
-        gfx.strokePath();
-    }
-
-    wobbleRect(gfx, x, y, w, h, wobble) {
-        wobble = wobble || 1.5;
-        this.wobbleLine(gfx, x, y, x + w, y, wobble);
-        this.wobbleLine(gfx, x + w, y, x + w, y + h, wobble);
-        this.wobbleLine(gfx, x + w, y + h, x, y + h, wobble);
-        this.wobbleLine(gfx, x, y + h, x, y, wobble);
-    }
-
-    wobbleCircle(gfx, cx, cy, r, segments) {
-        segments = segments || 20;
-        gfx.beginPath();
-        for (let i = 0; i <= segments; i++) {
-            const angle = (i / segments) * Math.PI * 2;
-            const wr = r + (Math.random() - 0.5) * r * 0.08;
-            const px = cx + Math.cos(angle) * wr;
-            const py = cy + Math.sin(angle) * wr;
-            if (i === 0) gfx.moveTo(px, py);
-            else gfx.lineTo(px, py);
-        }
-        gfx.closePath();
-        gfx.strokePath();
-    }
-
-    crossHatch(gfx, x, y, w, h, spacing, alpha) {
-        spacing = spacing || 8;
-        gfx.lineStyle(0.8, COLORS.PENCIL, alpha || 0.12);
-        // Diagonal lines one way
-        for (let i = -h; i < w; i += spacing) {
-            const x1 = Math.max(x, x + i);
-            const y1 = Math.max(y, y - i);
-            const x2 = Math.min(x + w, x + i + h);
-            const y2 = Math.min(y + h, y - i + h);
-            if (x1 < x + w && y1 < y + h) {
-                gfx.lineBetween(x1, y1, x2, y2);
-            }
-        }
-    }
-
-    // Draw a "sketchy" line — draw it twice with slight offset for that hand-drawn look
-    sketchLine(gfx, x1, y1, x2, y2, wobble) {
-        this.wobbleLine(gfx, x1, y1, x2, y2, wobble || 1.5);
-        // Second pass slightly offset
-        this.wobbleLine(gfx, x1 + 0.5, y1 + 0.5, x2 + 0.5, y2 + 0.5, (wobble || 1.5) * 0.7);
-    }
-
-    // --- Restaurant Drawing (Doodle / Notebook Style) ---
+    // --- Anime-style Restaurant Drawing ---
 
     drawRestaurant() {
         const wallThickness = 28;
@@ -128,106 +67,156 @@ class GameScene extends Phaser.Scene {
             this.drawPatio(gfx, PATIO_X, wallThickness);
         }
 
-        // === PAPER BACKGROUND (cream notebook paper) ===
+        // === PASTEL BACKGROUND ===
         const indoorWidth = this.hasPatio ? PATIO_X + wallThickness : GAME_WIDTH;
         this.add.rectangle(indoorWidth / 2, GAME_HEIGHT / 2, indoorWidth, GAME_HEIGHT, COLORS.PAPER);
 
-        // Notebook paper lines — faint blue horizontals
-        gfx.lineStyle(1, COLORS.PAPER_LINES, 0.2);
-        for (let ly = 24; ly < GAME_HEIGHT; ly += 24) {
-            gfx.lineBetween(0, ly, indoorWidth, ly);
-        }
-
-        // Red margin line on left
-        gfx.lineStyle(1.5, COLORS.MARGIN_RED, 0.25);
-        gfx.lineBetween(wallThickness + 4, 0, wallThickness + 4, GAME_HEIGHT);
-
-        // === DINING FLOOR — just paper, no fill ===
+        // === DINING FLOOR — cute tile pattern ===
         const floorTop = COUNTER_Y + 28;
         const floorLeft = wallThickness;
         const floorRight = indoorRight;
         const floorBottom = GAME_HEIGHT - wallThickness;
-
-        // === KITCHEN AREA — light cross-hatching ===
-        const kitchenWidth = indoorRight - wallThickness;
-        this.crossHatch(gfx, wallThickness, KITCHEN_Y, kitchenWidth, KITCHEN_HEIGHT, 10, 0.06);
-
-        // Kitchen outline — sketchy wobbly rect
-        gfx.lineStyle(1.5, COLORS.INK, 0.3);
-        this.wobbleRect(gfx, wallThickness, KITCHEN_Y, kitchenWidth, KITCHEN_HEIGHT, 1.5);
-
-        // === WALLS — sketchy dark lines (drawn twice for that hand-drawn feel) ===
-        gfx.lineStyle(2.5, COLORS.INK, 0.6);
-        // Top wall
-        this.sketchLine(gfx, 0, KITCHEN_Y - 2, indoorWidth, KITCHEN_Y - 2, 2);
-        // Bottom wall
-        this.sketchLine(gfx, 0, GAME_HEIGHT - wallThickness + 2, indoorWidth, GAME_HEIGHT - wallThickness + 2, 2);
-        // Left wall
-        this.sketchLine(gfx, wallThickness - 2, KITCHEN_Y - 2, wallThickness - 2, GAME_HEIGHT - wallThickness + 2, 2);
-        // Right wall (only if no patio)
-        if (!this.hasPatio) {
-            this.sketchLine(gfx, GAME_WIDTH - wallThickness + 2, KITCHEN_Y - 2, GAME_WIDTH - wallThickness + 2, GAME_HEIGHT - wallThickness + 2, 2);
+        const tileSize = 24;
+        const tileColors = [0xfce4ec, 0xffffff, 0xf8bbd0, 0xfff0f5];
+        for (let ty = floorTop; ty < floorBottom; ty += tileSize) {
+            for (let tx = floorLeft; tx < floorRight; tx += tileSize) {
+                const ci = ((tx / tileSize | 0) + (ty / tileSize | 0)) % 2;
+                gfx.fillStyle(ci === 0 ? 0xfce4ec : 0xfff5f7, 1);
+                gfx.fillRect(tx, ty, Math.min(tileSize, floorRight - tx), Math.min(tileSize, floorBottom - ty));
+            }
+        }
+        // Subtle tile grid lines
+        gfx.lineStyle(0.5, 0xe0c0d0, 0.3);
+        for (let ty = floorTop; ty <= floorBottom; ty += tileSize) {
+            gfx.lineBetween(floorLeft, ty, floorRight, ty);
+        }
+        for (let tx = floorLeft; tx <= floorRight; tx += tileSize) {
+            gfx.lineBetween(tx, floorTop, tx, floorBottom);
         }
 
-        // === KITCHEN APPLIANCES (doodle style) ===
-        // Stove — wobbly rectangle with burner circles
-        gfx.lineStyle(2, COLORS.INK, 0.5);
-        this.wobbleRect(gfx, wallThickness + 20, KITCHEN_Y + 15, 60, 45, 1.5);
-        // Burners — simple circles
-        gfx.lineStyle(1.5, COLORS.INK, 0.4);
-        this.wobbleCircle(gfx, wallThickness + 38, KITCHEN_Y + 30, 7, 12);
-        this.wobbleCircle(gfx, wallThickness + 62, KITCHEN_Y + 30, 7, 12);
-        this.wobbleCircle(gfx, wallThickness + 38, KITCHEN_Y + 48, 6, 12);
-        this.wobbleCircle(gfx, wallThickness + 62, KITCHEN_Y + 48, 6, 12);
+        // === KITCHEN AREA — soft mint floor ===
+        const kitchenWidth = indoorRight - wallThickness;
+        gfx.fillStyle(COLORS.KITCHEN_FLOOR, 1);
+        gfx.fillRect(wallThickness, KITCHEN_Y, kitchenWidth, KITCHEN_HEIGHT);
+        // Cute kitchen floor tiles
+        gfx.lineStyle(0.5, 0xb2dfdb, 0.3);
+        for (let ty = KITCHEN_Y; ty <= KITCHEN_Y + KITCHEN_HEIGHT; ty += 20) {
+            gfx.lineBetween(wallThickness, ty, indoorRight, ty);
+        }
+        for (let tx = wallThickness; tx <= indoorRight; tx += 20) {
+            gfx.lineBetween(tx, KITCHEN_Y, tx, KITCHEN_Y + KITCHEN_HEIGHT);
+        }
+
+        // Kitchen outline — clean rounded rect
+        gfx.lineStyle(2.5, COLORS.INK, 0.6);
+        gfx.strokeRoundedRect(wallThickness, KITCHEN_Y, kitchenWidth, KITCHEN_HEIGHT, 4);
+
+        // === WALLS — clean dark outlines ===
+        gfx.lineStyle(3, COLORS.INK, 0.7);
+        // Top wall
+        gfx.lineBetween(0, KITCHEN_Y - 2, indoorWidth, KITCHEN_Y - 2);
+        // Bottom wall
+        gfx.lineBetween(0, GAME_HEIGHT - wallThickness + 2, indoorWidth, GAME_HEIGHT - wallThickness + 2);
+        // Left wall
+        gfx.lineBetween(wallThickness - 2, KITCHEN_Y - 2, wallThickness - 2, GAME_HEIGHT - wallThickness + 2);
+        // Right wall (only if no patio)
+        if (!this.hasPatio) {
+            gfx.lineBetween(GAME_WIDTH - wallThickness + 2, KITCHEN_Y - 2, GAME_WIDTH - wallThickness + 2, GAME_HEIGHT - wallThickness + 2);
+        }
+
+        // Wall fill (top strip above kitchen)
+        gfx.fillStyle(0xe8d5f5, 1);
+        gfx.fillRect(0, 0, indoorWidth, KITCHEN_Y - 2);
+
+        // Side wall fills
+        gfx.fillStyle(0xe8d5f5, 1);
+        gfx.fillRect(0, KITCHEN_Y - 2, wallThickness - 2, GAME_HEIGHT);
+        if (!this.hasPatio) {
+            gfx.fillRect(GAME_WIDTH - wallThickness + 2, KITCHEN_Y - 2, wallThickness, GAME_HEIGHT);
+        }
+        // Bottom wall fill
+        gfx.fillStyle(0xe8d5f5, 1);
+        gfx.fillRect(0, GAME_HEIGHT - wallThickness + 2, indoorWidth, wallThickness);
+
+        // === KITCHEN APPLIANCES (anime style — bright, rounded) ===
+
+        // Stove — rounded rectangle with bright color
+        gfx.fillStyle(0xef5350, 0.8);
+        gfx.fillRoundedRect(wallThickness + 20, KITCHEN_Y + 15, 60, 45, 6);
+        gfx.lineStyle(2.5, COLORS.INK, 0.7);
+        gfx.strokeRoundedRect(wallThickness + 20, KITCHEN_Y + 15, 60, 45, 6);
+        // Burners — clean bright circles
+        gfx.fillStyle(0xff8a65, 1);
+        gfx.fillCircle(wallThickness + 38, KITCHEN_Y + 30, 7);
+        gfx.fillCircle(wallThickness + 62, KITCHEN_Y + 30, 7);
+        gfx.fillCircle(wallThickness + 38, KITCHEN_Y + 48, 6);
+        gfx.fillCircle(wallThickness + 62, KITCHEN_Y + 48, 6);
+        gfx.lineStyle(1.5, COLORS.INK, 0.5);
+        gfx.strokeCircle(wallThickness + 38, KITCHEN_Y + 30, 7);
+        gfx.strokeCircle(wallThickness + 62, KITCHEN_Y + 30, 7);
+        gfx.strokeCircle(wallThickness + 38, KITCHEN_Y + 48, 6);
+        gfx.strokeCircle(wallThickness + 62, KITCHEN_Y + 48, 6);
+        // Sparkle on stove
+        this.drawSparkle(gfx, wallThickness + 72, KITCHEN_Y + 18, 4, 0xffd740);
         // Label
         this.add.text(wallThickness + 50, KITCHEN_Y + 68, 'stove', {
             fontSize: '9px',
             fontFamily: "'Comic Sans MS', sans-serif",
-            color: '#999999',
+            color: '#887799',
         }).setOrigin(0.5);
 
-        // Fridge — wobbly rectangle
+        // Fridge — rounded rectangle in cool blue
         const fridgeX = indoorRight - 52;
-        gfx.lineStyle(2, COLORS.INK, 0.5);
-        this.wobbleRect(gfx, fridgeX, KITCHEN_Y + 10, 50, 55, 1.5);
-        // Fridge handle — short line
-        gfx.lineStyle(2, COLORS.INK, 0.4);
-        this.wobbleLine(gfx, fridgeX + 42, KITCHEN_Y + 22, fridgeX + 42, KITCHEN_Y + 52, 1);
+        gfx.fillStyle(0x81d4fa, 0.8);
+        gfx.fillRoundedRect(fridgeX, KITCHEN_Y + 10, 50, 55, 6);
+        gfx.lineStyle(2.5, COLORS.INK, 0.7);
+        gfx.strokeRoundedRect(fridgeX, KITCHEN_Y + 10, 50, 55, 6);
+        // Fridge handle — small rounded rect
+        gfx.fillStyle(0xb3e5fc, 1);
+        gfx.fillRoundedRect(fridgeX + 40, KITCHEN_Y + 22, 4, 30, 2);
+        gfx.lineStyle(1.5, COLORS.INK, 0.5);
+        gfx.strokeRoundedRect(fridgeX + 40, KITCHEN_Y + 22, 4, 30, 2);
         // Divider line
-        gfx.lineStyle(1, COLORS.PENCIL, 0.3);
-        this.wobbleLine(gfx, fridgeX + 3, KITCHEN_Y + 38, fridgeX + 47, KITCHEN_Y + 38, 1);
+        gfx.lineStyle(1.5, COLORS.INK, 0.3);
+        gfx.lineBetween(fridgeX + 3, KITCHEN_Y + 38, fridgeX + 47, KITCHEN_Y + 38);
+        // Sparkle
+        this.drawSparkle(gfx, fridgeX + 10, KITCHEN_Y + 18, 3, 0xffd740);
         // Label
         this.add.text(fridgeX + 25, KITCHEN_Y + 68, 'fridge', {
             fontSize: '9px',
             fontFamily: "'Comic Sans MS', sans-serif",
-            color: '#999999',
+            color: '#887799',
         }).setOrigin(0.5);
 
-        // Sink — wobbly rectangle in center
+        // Sink — rounded rectangle in soft purple
         const sinkX = (wallThickness + indoorRight) / 2;
-        gfx.lineStyle(2, COLORS.INK, 0.45);
-        this.wobbleRect(gfx, sinkX - 25, KITCHEN_Y + 20, 50, 35, 1.5);
-        // Faucet — stick with curve
-        gfx.lineStyle(1.5, COLORS.INK, 0.4);
-        this.wobbleLine(gfx, sinkX, KITCHEN_Y + 20, sinkX, KITCHEN_Y + 12, 0.8);
-        gfx.beginPath();
-        gfx.arc(sinkX + 4, KITCHEN_Y + 13, 4, Math.PI, 0);
-        gfx.strokePath();
-        // Water squiggles
-        gfx.lineStyle(1, COLORS.PAPER_LINES, 0.2);
-        this.wobbleLine(gfx, sinkX - 6, KITCHEN_Y + 38, sinkX + 6, KITCHEN_Y + 38, 2);
-        this.wobbleLine(gfx, sinkX - 4, KITCHEN_Y + 42, sinkX + 4, KITCHEN_Y + 42, 2);
+        gfx.fillStyle(0xce93d8, 0.6);
+        gfx.fillRoundedRect(sinkX - 25, KITCHEN_Y + 20, 50, 35, 6);
+        gfx.lineStyle(2, COLORS.INK, 0.6);
+        gfx.strokeRoundedRect(sinkX - 25, KITCHEN_Y + 20, 50, 35, 6);
+        // Faucet — clean curved shape
+        gfx.fillStyle(0xb0bec5, 1);
+        gfx.fillRoundedRect(sinkX - 2, KITCHEN_Y + 12, 4, 10, 2);
+        gfx.lineStyle(1.5, COLORS.INK, 0.5);
+        gfx.strokeRoundedRect(sinkX - 2, KITCHEN_Y + 12, 4, 10, 2);
+        // Water drops
+        gfx.fillStyle(0x90caf9, 0.5);
+        gfx.fillCircle(sinkX - 3, KITCHEN_Y + 40, 2);
+        gfx.fillCircle(sinkX + 3, KITCHEN_Y + 42, 1.5);
 
-        // === COUNTER — thick wobbly line ===
+        // === COUNTER — bright rounded bar with stripe ===
         const counterTop = COUNTER_Y - 4;
         const counterWidth = indoorRight - wallThickness;
-        gfx.lineStyle(4, COLORS.INK, 0.6);
-        this.sketchLine(gfx, wallThickness - 2, counterTop + 10, wallThickness + counterWidth + 2, counterTop + 10, 2);
-        // Second line underneath for thickness
-        gfx.lineStyle(2, COLORS.INK, 0.3);
-        this.sketchLine(gfx, wallThickness, counterTop + 16, wallThickness + counterWidth, counterTop + 16, 1.5);
+        gfx.fillStyle(COLORS.COUNTER, 1);
+        gfx.fillRoundedRect(wallThickness - 2, counterTop + 4, counterWidth + 4, 18, 4);
+        // Stripe detail
+        gfx.fillStyle(0xffe0b2, 0.7);
+        gfx.fillRect(wallThickness + 4, counterTop + 10, counterWidth - 8, 4);
+        // Outline
+        gfx.lineStyle(2.5, COLORS.INK, 0.7);
+        gfx.strokeRoundedRect(wallThickness - 2, counterTop + 4, counterWidth + 4, 18, 4);
 
-        // === WALL DECORATIONS — doodle frames ===
+        // === WALL DECORATIONS — cute anime frames ===
         const frameY = KITCHEN_Y - 14;
         this.drawWallFrame(gfx, 160, frameY, 'pizza');
         this.drawWallFrame(gfx, 340, frameY, 'star');
@@ -236,7 +225,7 @@ class GameScene extends Phaser.Scene {
             this.drawWallFrame(gfx, 740, frameY, 'heart');
         }
 
-        // Wall sconce lights — doodle style
+        // Wall lights — cute hanging lamps
         this.drawWallLight(gfx, wallThickness + 2, 320);
         if (!this.hasPatio) {
             this.drawWallLight(gfx, GAME_WIDTH - wallThickness - 2, 320);
@@ -244,43 +233,62 @@ class GameScene extends Phaser.Scene {
         }
         this.drawWallLight(gfx, wallThickness + 2, 460);
 
-        // === DOOR (doodle style) ===
+        // === DOOR (cute rounded shape with star) ===
         const doorWallX = this.hasPatio ? (wallThickness + indoorRight) / 2 : GAME_WIDTH - 65;
         this.doorX = doorWallX;
         this.doorY = GAME_HEIGHT - wallThickness;
 
-        // Door — wobbly rectangle
-        gfx.lineStyle(2.5, COLORS.INK, 0.6);
-        this.wobbleRect(gfx, this.doorX - 26, this.doorY - 12, 52, wallThickness, 1.5);
-        // Door handle — small circle
+        // Door fill
+        gfx.fillStyle(COLORS.DOOR, 0.9);
+        gfx.fillRoundedRect(this.doorX - 26, this.doorY - 12, 52, wallThickness, 8);
+        gfx.lineStyle(2.5, COLORS.INK, 0.8);
+        gfx.strokeRoundedRect(this.doorX - 26, this.doorY - 12, 52, wallThickness, 8);
+        // Door window
+        gfx.fillStyle(0xe1f5fe, 0.8);
+        gfx.fillRoundedRect(this.doorX - 16, this.doorY - 8, 22, 10, 4);
         gfx.lineStyle(1.5, COLORS.INK, 0.5);
-        this.wobbleCircle(gfx, this.doorX + 12, this.doorY, 3, 10);
-        // Door window — small rectangle
-        gfx.lineStyle(1.5, COLORS.INK, 0.3);
-        this.wobbleRect(gfx, this.doorX - 16, this.doorY - 8, 22, 10, 1);
+        gfx.strokeRoundedRect(this.doorX - 16, this.doorY - 8, 22, 10, 4);
+        // Star on door
+        this.drawStar(gfx, this.doorX + 12, this.doorY, 4, 0xffd740, 0.8);
 
-        // "OPEN" sign — handwritten
+        // "OPEN" sign
         this.add.text(this.doorX, this.doorY - 24, 'OPEN', {
             fontSize: '10px',
             fontFamily: "'Comic Sans MS', sans-serif",
-            color: '#888888',
-        }).setOrigin(0.5).setAngle(-2);
+            color: '#7e57c2',
+            fontStyle: 'bold',
+        }).setOrigin(0.5);
 
-        // === KITCHEN LABEL — handwritten ===
-        gfx.lineStyle(1.5, COLORS.INK, 0.3);
-        this.wobbleRect(gfx, GAME_WIDTH / 2 - 48, KITCHEN_Y + 2, 96, 20, 1.5);
+        // === KITCHEN LABEL ===
+        gfx.fillStyle(0xf3e5f5, 0.8);
+        gfx.fillRoundedRect(GAME_WIDTH / 2 - 48, KITCHEN_Y + 2, 96, 20, 6);
+        gfx.lineStyle(1.5, COLORS.INK, 0.5);
+        gfx.strokeRoundedRect(GAME_WIDTH / 2 - 48, KITCHEN_Y + 2, 96, 20, 6);
 
         this.add.text(GAME_WIDTH / 2, KITCHEN_Y + 12, 'KITCHEN', {
             fontSize: '12px',
             fontFamily: "'Comic Sans MS', sans-serif",
-            color: '#555555',
+            color: '#7e57c2',
+            fontStyle: 'bold',
         }).setOrigin(0.5);
+
+        // === Scattered sparkle decorations ===
+        this.drawSparkle(gfx, 100, 280, 5, COLORS.HIGHLIGHT);
+        this.drawSparkle(gfx, 550, 500, 4, 0xff80ab);
+        this.drawSparkle(gfx, 350, 250, 3, 0xb388ff);
+        if (!this.hasPatio) {
+            this.drawSparkle(gfx, 800, 400, 5, COLORS.HIGHLIGHT);
+        }
 
         // === PATIO DOOR (opening in right wall) ===
         if (this.hasPatio) {
             const patioDoorY = 340;
-            // Doodle archway — wobbly opening
-            gfx.lineStyle(2, COLORS.INK, 0.3);
+            // Clean archway
+            gfx.fillStyle(0xe1f5fe, 0.4);
+            gfx.beginPath();
+            gfx.arc(indoorRight, patioDoorY, 30, -Math.PI / 2, Math.PI / 2);
+            gfx.fillPath();
+            gfx.lineStyle(2.5, COLORS.INK, 0.5);
             gfx.beginPath();
             gfx.arc(indoorRight, patioDoorY, 30, -Math.PI / 2, Math.PI / 2);
             gfx.strokePath();
@@ -288,32 +296,90 @@ class GameScene extends Phaser.Scene {
             this.add.text(indoorRight + 4, patioDoorY, '>', {
                 fontSize: '16px',
                 fontFamily: "'Comic Sans MS', sans-serif",
-                color: '#999999',
+                color: '#7e57c2',
+                fontStyle: 'bold',
             }).setOrigin(0.5);
         }
     }
 
-    drawWallFrame(gfx, x, y, type) {
-        // Sketchy frame rectangle
-        gfx.lineStyle(1.5, COLORS.INK, 0.35);
-        this.wobbleRect(gfx, x - 14, y - 12, 28, 24, 1.5);
+    // Helper: draw a small sparkle/star shape
+    drawSparkle(gfx, x, y, size, color) {
+        gfx.fillStyle(color, 0.7);
+        // 4-pointed star
+        gfx.beginPath();
+        gfx.moveTo(x, y - size);
+        gfx.lineTo(x + size * 0.3, y - size * 0.3);
+        gfx.lineTo(x + size, y);
+        gfx.lineTo(x + size * 0.3, y + size * 0.3);
+        gfx.lineTo(x, y + size);
+        gfx.lineTo(x - size * 0.3, y + size * 0.3);
+        gfx.lineTo(x - size, y);
+        gfx.lineTo(x - size * 0.3, y - size * 0.3);
+        gfx.closePath();
+        gfx.fillPath();
+    }
 
-        // Draw doodle inside frame based on type
-        gfx.lineStyle(1.2, COLORS.INK, 0.25);
+    // Helper: draw a filled star
+    drawStar(gfx, x, y, r, color, alpha) {
+        gfx.fillStyle(color, alpha || 1);
+        gfx.beginPath();
+        for (let i = 0; i < 5; i++) {
+            const oAngle = (i * 2 * Math.PI / 5) - Math.PI / 2;
+            const iAngle = oAngle + Math.PI / 5;
+            const ox = x + Math.cos(oAngle) * r;
+            const oy = y + Math.sin(oAngle) * r;
+            const ix = x + Math.cos(iAngle) * (r * 0.4);
+            const iy = y + Math.sin(iAngle) * (r * 0.4);
+            if (i === 0) gfx.moveTo(ox, oy);
+            else gfx.lineTo(ox, oy);
+            gfx.lineTo(ix, iy);
+        }
+        gfx.closePath();
+        gfx.fillPath();
+    }
+
+    // Helper: draw a filled heart
+    drawHeart(gfx, x, y, size, color, alpha) {
+        gfx.fillStyle(color, alpha || 1);
+        gfx.beginPath();
+        gfx.moveTo(x, y + size * 0.6);
+        gfx.lineTo(x - size, y - size * 0.2);
+        gfx.arc(x - size * 0.5, y - size * 0.5, size * 0.55, Math.PI * 0.8, 0, false);
+        gfx.arc(x + size * 0.5, y - size * 0.5, size * 0.55, Math.PI, Math.PI * 0.2, false);
+        gfx.lineTo(x + size, y - size * 0.2);
+        gfx.closePath();
+        gfx.fillPath();
+    }
+
+    drawWallFrame(gfx, x, y, type) {
+        // Clean rounded frame
+        gfx.fillStyle(0xfff9c4, 0.8);
+        gfx.fillRoundedRect(x - 16, y - 14, 32, 28, 6);
+        gfx.lineStyle(2, COLORS.INK, 0.6);
+        gfx.strokeRoundedRect(x - 16, y - 14, 32, 28, 6);
+
+        // Draw cute icon inside frame
         switch (type) {
             case 'pizza':
-                // Triangle slice
+                // Cute filled triangle
+                gfx.fillStyle(0xffab40, 0.8);
                 gfx.beginPath();
                 gfx.moveTo(x, y - 8);
                 gfx.lineTo(x - 8, y + 6);
                 gfx.lineTo(x + 8, y + 6);
                 gfx.closePath();
+                gfx.fillPath();
+                gfx.lineStyle(1.5, COLORS.INK, 0.5);
                 gfx.strokePath();
-                gfx.fillStyle(COLORS.INK, 0.1);
+                // Toppings
+                gfx.fillStyle(0xef5350, 0.8);
                 gfx.fillCircle(x - 2, y, 2);
                 gfx.fillCircle(x + 3, y + 2, 1.5);
                 break;
             case 'star':
+                this.drawStar(gfx, x, y, 8, COLORS.HIGHLIGHT, 0.8);
+                gfx.lineStyle(1.5, COLORS.INK, 0.4);
+                // Outline the star
                 gfx.beginPath();
                 for (let i = 0; i < 5; i++) {
                     const oAngle = (i * 2 * Math.PI / 5) - Math.PI / 2;
@@ -330,28 +396,33 @@ class GameScene extends Phaser.Scene {
                 gfx.strokePath();
                 break;
             case 'burger':
-                // Top bun arc
+                // Cute filled burger
+                gfx.fillStyle(0xd4a373, 0.9);
+                gfx.beginPath();
+                gfx.arc(x, y - 2, 9, Math.PI, 0);
+                gfx.closePath();
+                gfx.fillPath();
+                gfx.fillStyle(0x8d6e63, 0.9);
+                gfx.fillRect(x - 9, y - 1, 18, 4);
+                gfx.fillStyle(0x4caf50, 0.8);
+                gfx.fillRect(x - 9, y + 3, 18, 2);
+                gfx.fillStyle(0xd4a373, 0.9);
+                gfx.fillRect(x - 8, y + 5, 16, 3);
+                gfx.lineStyle(1.5, COLORS.INK, 0.5);
                 gfx.beginPath();
                 gfx.arc(x, y - 2, 9, Math.PI, 0);
                 gfx.strokePath();
-                // Layers
-                this.wobbleLine(gfx, x - 9, y, x + 9, y, 0.8);
-                this.wobbleLine(gfx, x - 8, y + 4, x + 8, y + 4, 0.8);
-                // Bottom bun
-                gfx.beginPath();
-                gfx.moveTo(x - 8, y + 4);
-                gfx.lineTo(x - 8, y + 7);
-                gfx.lineTo(x + 8, y + 7);
-                gfx.lineTo(x + 8, y + 4);
-                gfx.strokePath();
+                gfx.strokeRect(x - 9, y - 1, 18, 9);
                 break;
             case 'heart':
+                this.drawHeart(gfx, x, y, 8, 0xff80ab, 0.8);
+                gfx.lineStyle(1.5, COLORS.INK, 0.4);
                 gfx.beginPath();
-                gfx.moveTo(x, y + 5);
-                gfx.lineTo(x - 8, y - 2);
-                gfx.arc(x - 4, y - 5, 5, Math.PI, 0);
-                gfx.arc(x + 4, y - 5, 5, Math.PI, 0);
-                gfx.lineTo(x + 8, y - 2);
+                gfx.moveTo(x, y + 8 * 0.6);
+                gfx.lineTo(x - 8, y - 8 * 0.2);
+                gfx.arc(x - 4, y - 4, 4.4, Math.PI * 0.8, 0, false);
+                gfx.arc(x + 4, y - 4, 4.4, Math.PI, Math.PI * 0.2, false);
+                gfx.lineTo(x + 8, y - 8 * 0.2);
                 gfx.closePath();
                 gfx.strokePath();
                 break;
@@ -359,22 +430,26 @@ class GameScene extends Phaser.Scene {
     }
 
     drawWallLight(gfx, x, y) {
-        // Bracket — short line
-        gfx.lineStyle(2, COLORS.INK, 0.3);
-        this.wobbleLine(gfx, x, y - 6, x, y + 2, 0.8);
-        // Bulb — small doodle circle with rays
-        gfx.lineStyle(1.5, COLORS.INK, 0.25);
-        this.wobbleCircle(gfx, x, y + 5, 5, 10);
-        // Light rays
-        gfx.lineStyle(0.8, COLORS.PENCIL, 0.15);
-        for (let i = 0; i < 6; i++) {
-            const angle = (i / 6) * Math.PI * 2;
-            const rx = x + Math.cos(angle) * 7;
-            const ry = (y + 5) + Math.sin(angle) * 7;
-            const rx2 = x + Math.cos(angle) * 12;
-            const ry2 = (y + 5) + Math.sin(angle) * 12;
-            gfx.lineBetween(rx, ry, rx2, ry2);
-        }
+        // Cute hanging lamp shape
+        // Chain/wire
+        gfx.lineStyle(2, COLORS.INK, 0.4);
+        gfx.lineBetween(x, y - 10, x, y);
+        // Lamp shade — rounded trapezoid
+        gfx.fillStyle(0xfff59d, 0.8);
+        gfx.beginPath();
+        gfx.moveTo(x - 4, y);
+        gfx.lineTo(x - 8, y + 10);
+        gfx.lineTo(x + 8, y + 10);
+        gfx.lineTo(x + 4, y);
+        gfx.closePath();
+        gfx.fillPath();
+        gfx.lineStyle(1.5, COLORS.INK, 0.5);
+        gfx.strokePath();
+        // Glow circle
+        gfx.fillStyle(0xfff9c4, 0.25);
+        gfx.fillCircle(x, y + 8, 12);
+        // Sparkle
+        this.drawSparkle(gfx, x, y + 4, 2.5, COLORS.HIGHLIGHT);
     }
 
     drawPatio(gfx, patioX, wallThickness) {
@@ -383,120 +458,153 @@ class GameScene extends Phaser.Scene {
         const patioTop = 60;
         const patioBottom = GAME_HEIGHT - 10;
 
-        // Paper background for patio area too
+        // Sky-blue background for patio
         this.add.rectangle(
             patioX + (GAME_WIDTH - patioX) / 2,
             GAME_HEIGHT / 2,
             GAME_WIDTH - patioX,
             GAME_HEIGHT,
-            COLORS.PAPER
+            0xbbdefb
         );
 
-        // Notebook lines continue into patio
-        gfx.lineStyle(1, COLORS.PAPER_LINES, 0.15);
-        for (let ly = 24; ly < GAME_HEIGHT; ly += 24) {
-            gfx.lineBetween(patioX, ly, GAME_WIDTH, ly);
-        }
+        // Gradient-like sky layers
+        gfx.fillStyle(0x90caf9, 0.3);
+        gfx.fillRect(patioX, 0, GAME_WIDTH - patioX, GAME_HEIGHT / 3);
+        gfx.fillStyle(0xb3e5fc, 0.2);
+        gfx.fillRect(patioX, GAME_HEIGHT / 3, GAME_WIDTH - patioX, GAME_HEIGHT / 3);
 
-        // Sun in upper right — circle with rays
+        // Fluffy clouds
+        const cloudColor = 0xffffff;
+        gfx.fillStyle(cloudColor, 0.7);
+        gfx.fillCircle(GAME_WIDTH - 60, 25, 14);
+        gfx.fillCircle(GAME_WIDTH - 45, 20, 10);
+        gfx.fillCircle(GAME_WIDTH - 75, 22, 11);
+        gfx.fillCircle(GAME_WIDTH - 50, 28, 9);
+
+        gfx.fillStyle(cloudColor, 0.5);
+        gfx.fillCircle(patioX + 40, 35, 10);
+        gfx.fillCircle(patioX + 55, 30, 8);
+        gfx.fillCircle(patioX + 30, 32, 7);
+
+        // Sun
         const sunX = GAME_WIDTH - 45;
         const sunY = 30;
-        gfx.lineStyle(2, COLORS.INK, 0.2);
-        this.wobbleCircle(gfx, sunX, sunY, 14, 16);
-        gfx.fillStyle(COLORS.INK, 0.05);
-        gfx.fillCircle(sunX, sunY, 13);
-        // Sun rays
-        gfx.lineStyle(1.2, COLORS.INK, 0.15);
-        for (let i = 0; i < 10; i++) {
-            const angle = (i / 10) * Math.PI * 2;
-            const r1 = 17;
-            const r2 = 24 + Math.random() * 4;
-            gfx.lineBetween(
-                sunX + Math.cos(angle) * r1, sunY + Math.sin(angle) * r1,
-                sunX + Math.cos(angle) * r2, sunY + Math.sin(angle) * r2
-            );
+        gfx.fillStyle(0xfff176, 0.8);
+        gfx.fillCircle(sunX, sunY, 14);
+        gfx.lineStyle(2, COLORS.INK, 0.15);
+        gfx.strokeCircle(sunX, sunY, 14);
+        // Sun sparkle rays
+        for (let i = 0; i < 8; i++) {
+            const angle = (i / 8) * Math.PI * 2;
+            this.drawSparkle(gfx, sunX + Math.cos(angle) * 22, sunY + Math.sin(angle) * 22, 2, 0xfff176);
         }
 
-        // Patio floor area — light cross-hatching to distinguish
-        this.crossHatch(gfx, patioLeft, patioTop, patioRight - patioLeft, patioBottom - patioTop - 22, 14, 0.04);
-
-        // Fence along top and right — wobbly lines
-        gfx.lineStyle(2.5, COLORS.INK, 0.35);
-        // Top horizontal rail
-        this.sketchLine(gfx, patioLeft, patioTop, patioRight, patioTop, 2);
-        // Second rail below
-        gfx.lineStyle(1.5, COLORS.INK, 0.25);
-        this.wobbleLine(gfx, patioLeft, patioTop + 18, patioRight, patioTop + 18, 2);
-        // Right vertical rail
-        gfx.lineStyle(2.5, COLORS.INK, 0.35);
-        this.sketchLine(gfx, patioRight, patioTop, patioRight, patioBottom - 22, 2);
-        // Fence posts — short vertical lines
-        gfx.lineStyle(2, COLORS.INK, 0.3);
-        for (let fx = patioLeft; fx <= patioRight; fx += 50) {
-            this.wobbleLine(gfx, fx, patioTop - 3, fx, patioTop + 24, 1.5);
-        }
-
-        // Umbrellas — scribbly style
-        const umbrellaPositions = [
-            { x: 730, y: 230 },
-            { x: 840, y: 230 },
-        ];
-        for (const u of umbrellaPositions) {
-            // Pole — wobbly vertical line
-            gfx.lineStyle(2, COLORS.INK, 0.35);
-            this.wobbleLine(gfx, u.x, u.y - 8, u.x, u.y + 50, 1.5);
-            // Canopy — scribbly triangle
-            gfx.lineStyle(2, COLORS.INK, 0.3);
-            gfx.beginPath();
-            gfx.moveTo(u.x - 35 + (Math.random() - 0.5) * 2, u.y - 3 + (Math.random() - 0.5) * 2);
-            gfx.lineTo(u.x + (Math.random() - 0.5) * 2, u.y - 30 + (Math.random() - 0.5) * 2);
-            gfx.lineTo(u.x + 35 + (Math.random() - 0.5) * 2, u.y - 3 + (Math.random() - 0.5) * 2);
-            gfx.closePath();
-            gfx.strokePath();
-            // Scribble lines inside canopy for shading
-            gfx.lineStyle(0.8, COLORS.INK, 0.1);
-            for (let s = -20; s <= 20; s += 8) {
-                this.wobbleLine(gfx, u.x + s, u.y - 5, u.x + s * 0.3, u.y - 25, 2);
+        // Patio floor — cute light green tiles
+        for (let ty = patioTop; ty < patioBottom - 22; ty += 24) {
+            for (let tx = patioLeft; tx < patioRight; tx += 24) {
+                const ci = ((tx / 24 | 0) + (ty / 24 | 0)) % 2;
+                gfx.fillStyle(ci === 0 ? 0xc8e6c9 : 0xe8f5e9, 1);
+                gfx.fillRect(tx, ty, Math.min(24, patioRight - tx), Math.min(24, patioBottom - 22 - ty));
             }
         }
 
-        // Scribbly grass at bottom
-        gfx.lineStyle(1.5, COLORS.INK, 0.2);
-        for (let gx = patioX + 15; gx < GAME_WIDTH - 10; gx += 12) {
-            const gh = 6 + Math.random() * 8;
-            this.wobbleLine(gfx, gx, patioBottom - 18, gx - 2, patioBottom - 18 - gh, 1.5);
-            this.wobbleLine(gfx, gx + 3, patioBottom - 18, gx + 5, patioBottom - 18 - gh * 0.7, 1.5);
+        // Fence — cute with round tops
+        gfx.fillStyle(0xffcc80, 1);
+        // Top rail
+        gfx.fillRoundedRect(patioLeft, patioTop - 2, patioRight - patioLeft, 6, 3);
+        // Second rail
+        gfx.fillRoundedRect(patioLeft, patioTop + 16, patioRight - patioLeft, 4, 2);
+        // Right rail
+        gfx.fillRoundedRect(patioRight - 4, patioTop, 6, patioBottom - patioTop - 22, 3);
+        // Fence posts with round tops
+        gfx.lineStyle(2, COLORS.INK, 0.5);
+        for (let fx = patioLeft; fx <= patioRight; fx += 50) {
+            gfx.fillStyle(0xffcc80, 1);
+            gfx.fillRoundedRect(fx - 3, patioTop - 6, 6, 30, 3);
+            gfx.strokeRoundedRect(fx - 3, patioTop - 6, 6, 30, 3);
+            // Round top ball
+            gfx.fillStyle(0xffe0b2, 1);
+            gfx.fillCircle(fx, patioTop - 8, 4);
+            gfx.strokeCircle(fx, patioTop - 8, 4);
+        }
+        // Fence outlines
+        gfx.lineStyle(2, COLORS.INK, 0.5);
+        gfx.strokeRoundedRect(patioLeft, patioTop - 2, patioRight - patioLeft, 6, 3);
+        gfx.strokeRoundedRect(patioRight - 4, patioTop, 6, patioBottom - patioTop - 22, 3);
+
+        // Bright umbrella canopies
+        const umbrellaPositions = [
+            { x: 730, y: 230, color: 0xff80ab },
+            { x: 840, y: 230, color: 0x80d8ff },
+        ];
+        for (const u of umbrellaPositions) {
+            // Pole
+            gfx.fillStyle(0x8d6e63, 1);
+            gfx.fillRoundedRect(u.x - 2, u.y - 8, 4, 58, 2);
+            gfx.lineStyle(1.5, COLORS.INK, 0.5);
+            gfx.strokeRoundedRect(u.x - 2, u.y - 8, 4, 58, 2);
+            // Canopy — filled rounded triangle shape
+            gfx.fillStyle(u.color, 0.85);
+            gfx.beginPath();
+            gfx.moveTo(u.x - 35, u.y - 3);
+            gfx.lineTo(u.x, u.y - 30);
+            gfx.lineTo(u.x + 35, u.y - 3);
+            gfx.closePath();
+            gfx.fillPath();
+            gfx.lineStyle(2, COLORS.INK, 0.5);
+            gfx.strokePath();
+            // Scalloped edge
+            for (let s = -30; s <= 30; s += 15) {
+                gfx.fillStyle(u.color, 0.6);
+                gfx.fillCircle(u.x + s, u.y - 4, 5);
+            }
         }
 
-        // Doodle flowers
+        // Flower decorations — simple filled circles with petals
         const flowerPositions = [
-            { x: patioLeft + 12, y: patioTop + 10 },
-            { x: patioRight - 15, y: patioTop + 10 },
-            { x: patioLeft + 12, y: patioBottom - 35 },
-            { x: patioRight - 15, y: patioBottom - 35 },
+            { x: patioLeft + 12, y: patioTop + 10, color: 0xff80ab },
+            { x: patioRight - 15, y: patioTop + 10, color: 0xce93d8 },
+            { x: patioLeft + 12, y: patioBottom - 35, color: 0xfff176 },
+            { x: patioRight - 15, y: patioBottom - 35, color: 0xff80ab },
         ];
         for (const fp of flowerPositions) {
-            gfx.lineStyle(1.2, COLORS.INK, 0.2);
             // Stem
-            this.wobbleLine(gfx, fp.x, fp.y + 6, fp.x, fp.y - 2, 1);
-            // Petals — small circles around center
+            gfx.fillStyle(0x66bb6a, 1);
+            gfx.fillRoundedRect(fp.x - 1, fp.y, 2, 10, 1);
+            // Petals
             for (let p = 0; p < 5; p++) {
                 const pa = (p / 5) * Math.PI * 2;
                 const px = fp.x + Math.cos(pa) * 4;
                 const py = (fp.y - 2) + Math.sin(pa) * 4;
-                gfx.strokeCircle(px, py, 2.5);
+                gfx.fillStyle(fp.color, 0.8);
+                gfx.fillCircle(px, py, 3);
             }
-            // Center dot
-            gfx.fillStyle(COLORS.INK, 0.15);
+            // Center
+            gfx.fillStyle(0xfff176, 1);
             gfx.fillCircle(fp.x, fp.y - 2, 2);
         }
 
-        // "PATIO" — handwritten label
+        // Bottom grass area
+        gfx.fillStyle(0xa5d6a7, 0.6);
+        gfx.fillRect(patioX + 10, patioBottom - 22, GAME_WIDTH - patioX - 20, 14);
+        // Grass tufts
+        for (let gx = patioX + 15; gx < GAME_WIDTH - 10; gx += 12) {
+            gfx.fillStyle(0x66bb6a, 0.7);
+            gfx.beginPath();
+            gfx.moveTo(gx - 3, patioBottom - 18);
+            gfx.lineTo(gx, patioBottom - 28);
+            gfx.lineTo(gx + 3, patioBottom - 18);
+            gfx.closePath();
+            gfx.fillPath();
+        }
+
+        // "PATIO" label
         this.add.text((patioLeft + patioRight) / 2, patioTop + 36, 'PATIO', {
             fontSize: '14px',
             fontFamily: "'Comic Sans MS', sans-serif",
-            color: '#999999',
-        }).setOrigin(0.5).setAngle(-1);
+            color: '#7e57c2',
+            fontStyle: 'bold',
+        }).setOrigin(0.5);
     }
 
     createTables() {
@@ -533,8 +641,8 @@ class GameScene extends Phaser.Scene {
         const label = this.add.text(0, 0, `${index + 1}`, {
             fontSize: '14px',
             fontFamily: "'Comic Sans MS', sans-serif",
-            color: '#555555',
-            stroke: '#fff8e7',
+            color: '#7e57c2',
+            stroke: '#ffffff',
             strokeThickness: 3,
         }).setOrigin(0.5);
         container.add(label);
@@ -570,7 +678,7 @@ class GameScene extends Phaser.Scene {
         this.kitchenText = this.add.text(GAME_WIDTH / 2, COUNTER_Y + 10, '', {
             fontSize: '12px',
             fontFamily: "'Comic Sans MS', sans-serif",
-            color: '#555555',
+            color: '#7e57c2',
         }).setOrigin(0.5);
 
         // Ready food display area
@@ -614,8 +722,8 @@ class GameScene extends Phaser.Scene {
             const nameTag = this.add.text(startX, startY - 30, AI_WAITER_COLORS[i].name, {
                 fontSize: '10px',
                 fontFamily: "'Comic Sans MS', sans-serif",
-                color: '#555555',
-                stroke: '#fff8e7',
+                color: '#7e57c2',
+                stroke: '#ffffff',
                 strokeThickness: 2,
             }).setOrigin(0.5).setDepth(11);
 
@@ -892,7 +1000,7 @@ class GameScene extends Phaser.Scene {
         this.moneyText = this.add.text(20, 15, '', {
             fontSize: '20px',
             fontFamily: "'Comic Sans MS', sans-serif",
-            color: '#44dd44',
+            color: '#69f0ae',
             stroke: '#000000',
             strokeThickness: 3,
         }).setDepth(21);
@@ -910,7 +1018,7 @@ class GameScene extends Phaser.Scene {
         this.timerText = this.add.text(GAME_WIDTH - 20, 15, '', {
             fontSize: '18px',
             fontFamily: "'Comic Sans MS', sans-serif",
-            color: '#ffdd44',
+            color: '#ffd740',
             stroke: '#000000',
             strokeThickness: 3,
         }).setOrigin(1, 0).setDepth(21);
